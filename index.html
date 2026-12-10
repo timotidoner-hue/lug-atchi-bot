@@ -558,6 +558,7 @@
         function closeAdminAccess() {
             isAdminAuthenticated = false;
             adminToken = "";
+            adminBookings = [];
             document.getElementById('adminLoginBox').classList.remove('hidden');
             document.getElementById('adminPanelContent').classList.add('hidden');
             document.getElementById('adminPasswordInput').value = "";
@@ -731,6 +732,9 @@
                 showModal("Хатогӣ", "Маълумоти духтуронро сабт кардан ғайриимкон аст.", "error");
                 return;
             }
+            api('/api/admin/doctors', { doctors: docs }).then(r => {
+                if (r.status !== 200) showModal("Хатогӣ", "Дар сервер сабт нашуд. Аз нав ворид шавед.", "error");
+            });
             renderDoctorsDirectory();
             populateDoctorSelect();
             renderTimeSlots();
@@ -763,6 +767,8 @@
             renderDoctorsDirectory();
             updateStats();
             initAiAssistant();
+            try { localStorage.removeItem('doctorBookings'); } catch (e) {}
+            loadState();
 
             if (localStorage.getItem('theme') === 'dark') {
                 document.documentElement.classList.add('dark');
@@ -809,7 +815,7 @@
             const labelEl = document.getElementById('availableSlotsLabel');
             const doctor = document.getElementById('doctorSelect').value;
             const date = document.getElementById('bookDate').value;
-            const bookings = getBookings();
+            const bookings = takenSlots;
             const foundDoc = getDoctorForOption(doctor);
             const doctorSlots = foundDoc ? foundDoc.slots : defaultTimeSlots;
             const isDoctorAbsent = Boolean(foundDoc && foundDoc.absentDates && foundDoc.absentDates.includes(date));
@@ -955,31 +961,94 @@
             document.getElementById(mNavs[activeIndex]).className = "text-xs font-bold text-blue-600 flex flex-col items-center";
         }
 
-        function getBookings() {
-            const list = safeJsonParse('doctorBookings', []);
+        let takenSlots = [];    // doctor/date/time only, from the server
+        let adminBookings = []; // full list, only after admin login
+
+        function getMyBookings() {
+            const list = safeJsonParse('myBookings', []);
             return Array.isArray(list) ? list : [];
         }
+        function setMyBookings(list) {
+            try { localStorage.setItem('myBookings', JSON.stringify(list)); } catch (e) {}
+        }
+        function getBookings() {
+            return isAdminAuthenticated ? adminBookings : getMyBookings();
+        }
 
-        function saveBookings(bookings) {
+        async function api(path, data = {}) {
+            const headers = { 'Content-Type': 'application/json' };
+            if (adminToken) headers.Authorization = 'Bearer ' + adminToken;
             try {
-                localStorage.setItem('doctorBookings', JSON.stringify(bookings));
-            } catch (err) {
-                showModal("Хатогӣ", "Маълумоти қабулро сабт кардан ғайриимкон аст.", "error");
-                return;
+                const res = await fetch(path, { method: 'POST', headers, body: JSON.stringify(data), signal: AbortSignal.timeout(10000) });
+                return { status: res.status, data: await res.json() };
+            } catch (e) {
+                return { status: 0, data: {} };
             }
+        }
+
+        function refreshViews() {
             updateStats();
             renderTimeSlots();
             refreshPhoneLookupIfVisible();
-            if (isAdminAuthenticated) {
-                loadAdminBookingsTable();
-                updateAdminDashboardStats();
+            if (isAdminAuthenticated) loadAdminTables();
+        }
+
+        async function loadState() {
+            const s = await api('/api/state');
+            if (s.status !== 200) return;
+            takenSlots = s.data.taken;
+            if (s.data.doctors) {
+                try { localStorage.setItem('medCareDoctors', JSON.stringify(s.data.doctors)); } catch (e) {}
             }
+            const today = getLocalTodayStr();
+            setMyBookings(getMyBookings().filter(b => b.date < today ||
+                takenSlots.some(t => t.doctor === b.doctor && t.date === b.date && t.time === b.time)));
+            if (isAdminAuthenticated) {
+                const a = await api('/api/admin/bookings');
+                if (a.status === 200) adminBookings = a.data.bookings;
+                if (!s.data.doctors) await api('/api/admin/doctors', { doctors: getDoctors() });
+            }
+            renderDoctorsDirectory();
+            populateDoctorSelectKeepingValue();
+            refreshViews();
+        }
+
+        function populateDoctorSelectKeepingValue() {
+            const select = document.getElementById('doctorSelect');
+            const previous = select.value;
+            populateDoctorSelect();
+            if ([...select.options].some(o => o.value === previous)) select.value = previous;
+        }
+
+        async function createBooking(data) {
+            const r = await api('/api/book', data);
+            if (r.status !== 200) {
+                const msg = r.status === 409 ? "Ин вақт аллакай банд аст! Лутфан вақти дигар интихоб кунед."
+                    : r.status === 429 ? "Кӯшишҳои зиёд. Лутфан дертар кӯшиш кунед."
+                    : "Навбат сабт нашуд. Маълумот ва интернетро санҷед.";
+                showModal("Хатогӣ", msg, "error");
+                await loadState();
+                return null;
+            }
+            const booking = { ...data, id: r.data.id, token: r.data.token };
+            setMyBookings([...getMyBookings(), booking]);
+            await loadState();
+            return booking;
+        }
+
+        async function cancelOnServer(id) {
+            const mine = getMyBookings().find(b => String(b.id).toUpperCase() === id);
+            const r = await api('/api/cancel', { id, token: mine ? mine.token : '' });
+            if (r.status !== 200) return false;
+            setMyBookings(getMyBookings().filter(b => String(b.id).toUpperCase() !== id));
+            adminBookings = adminBookings.filter(b => String(b.id).toUpperCase() !== id);
+            await loadState();
+            return true;
         }
 
         function updateStats() {
-            const bookings = getBookings();
             const todayStr = getLocalTodayStr();
-            const todayCount = bookings.filter(b => b.date === todayStr).length;
+            const todayCount = takenSlots.filter(b => b.date === todayStr).length;
             document.getElementById('statsCount').innerText = todayCount;
         }
 
@@ -1110,33 +1179,11 @@
                 return;
             }
 
-            const bookings = getBookings();
-            const isBusy = bookings.some(b => b.doctor === doctor && b.date === date && b.time === time);
-
-            if (isBusy) {
-                showModal("Бандии вақт", "Ин духтур дар ин сана ва соат аллакай банд аст! Лутфан вақти дигар интихоб кунед.", "error");
-                renderTimeSlots();
-                return;
-            }
-
             lastBookingTimestamp = nowTs;
-            const uniqueId = generateUniqueTicketId(bookings);
-
-            const newBooking = {
-                id: uniqueId,
-                name: name,
-                contact: contact,
-                doctor: doctor,
-                date: date,
-                time: time,
-                createdAt: new Date().toISOString()
-            };
-
-            bookings.push(newBooking);
-            saveBookings(bookings);
-            currentActiveBooking = newBooking;
-
-            await sendNotificationToTelegramBotSilent(newBooking);
+            const created = await createBooking({ name, contact, doctor, date, time });
+            if (!created) return;
+            currentActiveBooking = created;
+            const uniqueId = created.id;
 
             document.getElementById('bookingForm').classList.add('hidden');
             document.getElementById('ticketBox').classList.remove('hidden');
@@ -1232,41 +1279,15 @@
             );
         }
 
-        function removeBookingById(id) {
+        async function removeBookingById(id) {
             const normalizedId = String(id).toUpperCase();
-            let bookings = getBookings();
-            bookings = bookings.filter(b => String(b.id).toUpperCase() !== normalizedId);
-            saveBookings(bookings);
+            if (!(await cancelOnServer(normalizedId))) {
+                showModal("Хатогӣ", "Бекор кардан муяссар нашуд.", "error");
+                return;
+            }
             showModal("Бекор шуд", `Қабули бо рақами ${normalizedId} бомуваффақият бекор карда шуд.`, "success");
             if (currentActiveBooking && String(currentActiveBooking.id).toUpperCase() === normalizedId) {
                 resetForm();
-            }
-        }
-
-        /**
-         * Sends booking details silently to Telegram Bot API without interrupting the booking flow.
-         */
-        async function sendNotificationToTelegramBotSilent(booking) {
-            const controller = new AbortController();
-            const timeoutId = setTimeout(() => controller.abort(), 7000);
-            try {
-                await fetch('/api/notify', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    signal: controller.signal,
-                    body: JSON.stringify({
-                        id: booking.id,
-                        name: booking.name,
-                        contact: booking.contact,
-                        doctor: booking.doctor,
-                        date: booking.date,
-                        time: booking.time
-                    })
-                });
-            } catch (err) {
-                console.error("Telegram notification error:", err);
-            } finally {
-                clearTimeout(timeoutId);
             }
         }
 
@@ -1365,6 +1386,7 @@
                 errorSpan.innerText = "";
                 document.getElementById('adminPasswordInput').value = "";
                 loadAdminTables();
+                loadState();
             } else if (locked) {
                 adminLockUntil = Date.now() + 30000;
                 errorSpan.innerText = "Кӯшишҳои зиёд! 30 сония баста шуд.";
@@ -1438,10 +1460,7 @@
                 "Тасдиқи несткунӣ",
                 `Боварӣ доред, ки қабули ${target.id} (${target.name}) нест карда шавад?`,
                 "error",
-                () => {
-                    const updated = getBookings().filter(item => item.id !== target.id);
-                    saveBookings(updated);
-                }
+                () => removeBookingById(target.id)
             );
         }
 
@@ -1895,7 +1914,7 @@
 
             const slots = Array.isArray(docObj.slots) && docObj.slots.length > 0 ? docObj.slots : defaultTimeSlots;
             const absentDates = Array.isArray(docObj.absentDates) ? docObj.absentDates : [];
-            const bookings = getBookings();
+            const bookings = takenSlots;
             const todayStr = getLocalTodayStr();
 
             const baseDate = startFromDateStr && startFromDateStr >= todayStr ? startFromDateStr : todayStr;
@@ -1929,24 +1948,15 @@
          * Finalizes and persists a confirmed booking, updates ticket UI, and notifies Telegram bot.
          */
         async function finalizeConfirmedAiBooking(doctorFull, dateStr, timeStr, patientName, patientPhone, existingTicketIdToReplace = null) {
-            let bookings = getBookings();
+            const createdBooking = await createBooking({
+                name: patientName, contact: patientPhone, doctor: doctorFull, date: dateStr, time: timeStr
+            });
+            if (!createdBooking) return null;
+            // remove the old ticket only after the new one is saved
             if (existingTicketIdToReplace) {
-                bookings = bookings.filter(b => String(b.id).toUpperCase() !== String(existingTicketIdToReplace).toUpperCase());
+                await cancelOnServer(String(existingTicketIdToReplace).toUpperCase());
             }
-
-            const uniqueId = generateUniqueTicketId(bookings);
-            const createdBooking = {
-                id: uniqueId,
-                name: patientName,
-                contact: patientPhone,
-                doctor: doctorFull,
-                date: dateStr,
-                time: timeStr,
-                createdAt: new Date().toISOString()
-            };
-
-            bookings.push(createdBooking);
-            saveBookings(bookings);
+            const uniqueId = createdBooking.id;
             currentActiveBooking = createdBooking;
 
             switchTab('client');
@@ -1964,8 +1974,6 @@
             document.getElementById('tContact').innerText = patientPhone;
             document.getElementById('tDoctor').innerText = doctorFull;
             document.getElementById('tDateTime').innerText = `${dateStr} / ${timeStr}`;
-
-            await sendNotificationToTelegramBotSilent(createdBooking);
 
             aiDraftBooking = {
                 specKeyword: null,
@@ -2033,6 +2041,7 @@
                 pending.contact,
                 pending.existingTicketId || null
             );
+            if (!ticketId) return;
 
             const movedText = buildLocalizedAiReply(lang, 'movedSuccess', {
                 docLabel: pending.doctorFull,
@@ -2507,7 +2516,7 @@
 
             // Check if requested time slot is already booked by another person
             if (activeDoctorFull && targetDate && targetTime) {
-                const existingBookings = getBookings();
+                const existingBookings = takenSlots;
                 const isSlotBooked = existingBookings.some(
                     b => b.doctor === activeDoctorFull && b.date === targetDate && b.time === targetTime
                 );
@@ -2560,7 +2569,7 @@
             }
 
             // Re-verify slot availability right before creating booking
-            const latestBookings = getBookings();
+            const latestBookings = takenSlots;
             const stillBooked = latestBookings.some(
                 b => b.doctor === activeDoctorFull && b.date === targetDate && b.time === targetTime
             );
@@ -2588,6 +2597,7 @@
                 patientName,
                 patientPhone
             );
+            if (!uniqueId) return 'Навбат сабт нашуд. Лутфан вақти дигарро санҷед.';
 
             return buildLocalizedAiReply(lang, 'bookedSuccess', {
                 docLabel: activeDoctorFull,
