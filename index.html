@@ -1,0 +1,2618 @@
+<!DOCTYPE html>
+<html lang="tg" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MedCare Tjk - Системаи Муосири Бақайдгирии Духтур</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts Plus Jakarta Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+        }
+        .dark .glass-card {
+            background: rgba(30, 41, 59, 0.95);
+            border-color: rgba(51, 65, 85, 0.5);
+        }
+
+        /* AI Yordamchi (AI Assistant) styles */
+        #aiAssistantFab {
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+        #aiAssistantFab:hover {
+            transform: translateY(-2px) scale(1.03);
+        }
+        @keyframes aiPulseRing {
+            0% { transform: scale(0.95); opacity: 0.7; }
+            70% { transform: scale(1.32); opacity: 0; }
+            100% { transform: scale(1.32); opacity: 0; }
+        }
+        .ai-pulse-ring::before {
+            content: "";
+            position: absolute;
+            inset: -4px;
+            border-radius: 9999px;
+            border: 2px solid #3b82f6;
+            animation: aiPulseRing 2s infinite;
+            pointer-events: none;
+        }
+        .ai-messages-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .ai-messages-scroll::-webkit-scrollbar-thumb {
+            background: rgba(100, 116, 139, 0.35);
+            border-radius: 9999px;
+        }
+
+        @media print {
+            header, footer, #bookingForm, #phoneLookupSection, .no-print, #customModal, #doctorEditModal, #aiAssistantWrapper {
+                display: none !important;
+            }
+            #ticketBox {
+                display: block !important;
+                box-shadow: none !important;
+                border: 1px solid #cbd5e1 !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 via-indigo-50 to-slate-100 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col justify-between selection:bg-blue-600 selection:text-white transition-colors duration-300">
+
+    <!-- Сари саҳифа ва навигасия -->
+    <header class="sticky top-0 z-50 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/60 dark:border-slate-800 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 py-3.5 flex justify-between items-center">
+            <!-- Логотипи клиника (5 клики зуд барои кушодани панели махфии админ) -->
+            <div id="clinicLogoTrigger" onclick="handleLogoSecretClick()" class="flex items-center space-x-3 select-none cursor-pointer" title="MedCare Tjk">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-lg shadow-blue-500/30">
+                    <i class="fa-solid fa-user-doctor text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-lg bg-gradient-to-r from-blue-700 to-indigo-700 dark:from-blue-400 dark:to-indigo-400 bg-clip-text text-transparent">MedCare Tjk</h1>
+                    <p class="text-[11px] text-slate-400 font-medium tracking-wide">Маркази Тиббии Рақами №1</p>
+                </div>
+            </div>
+
+            <div class="flex items-center space-x-2">
+                <!-- Навигасияи оммавӣ (тугмаи админ дар ин ҷо вуҷуд надорад) -->
+                <nav class="hidden md:flex space-x-1.5 bg-slate-100/90 dark:bg-slate-800 p-1 rounded-xl border border-slate-200/60 dark:border-slate-700">
+                    <button type="button" onclick="switchTab('client')" id="navClient" class="px-3 sm:px-4 py-2 text-xs font-bold rounded-lg bg-blue-600 text-white shadow-md shadow-blue-500/20 transition-all duration-300">
+                        <i class="fa-solid fa-calendar-check mr-1.5"></i> Қабул
+                    </button>
+                    <button type="button" onclick="switchTab('doctors')" id="navDoctors" class="px-3 sm:px-4 py-2 text-xs font-bold rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 transition-all duration-300">
+                        <i class="fa-solid fa-user-doctor mr-1.5"></i> Духтурон
+                    </button>
+                </nav>
+
+                <!-- Тугмаи режими торик/равшан -->
+                <button type="button" onclick="toggleDarkMode()" aria-label="Тағйири ранг" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:scale-105 transition-all">
+                    <i id="themeIcon" class="fa-solid fa-moon text-sm"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Навигасияи мобилӣ -->
+        <div class="md:hidden grid grid-cols-2 bg-white/90 dark:bg-slate-900/90 border-t border-slate-200 dark:border-slate-800 p-2">
+            <button type="button" onclick="switchTab('client')" id="mNavClient" class="text-xs font-bold text-blue-600 flex flex-col items-center"><i class="fa-solid fa-calendar-check mb-1"></i>Қабул</button>
+            <button type="button" onclick="switchTab('doctors')" id="mNavDoctors" class="text-xs font-bold text-slate-500 dark:text-slate-400 flex flex-col items-center"><i class="fa-solid fa-user-doctor mb-1"></i>Духтур</button>
+        </div>
+    </header>
+
+    <!-- Бахши асосии сомона -->
+    <main class="max-w-4xl w-full mx-auto px-4 my-8 flex-grow">
+
+        <!-- ================= CLIENT SECTION ================= -->
+        <div id="clientTab" class="space-y-6 transition-all duration-300">
+            <!-- Баннери муаррифӣ -->
+            <div class="bg-gradient-to-r from-blue-600 to-indigo-700 rounded-3xl p-6 sm:p-8 text-white shadow-xl shadow-blue-500/20 relative overflow-hidden flex flex-col sm:flex-row justify-between items-center">
+                <div class="absolute right-0 bottom-0 opacity-10 translate-x-10 translate-y-10 text-9xl">
+                    <i class="fa-solid fa-hospital-user"></i>
+                </div>
+                <div class="relative z-10 max-w-lg mb-6 sm:mb-0">
+                    <span class="bg-white/20 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-widest">Тандурустии Шумо</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold mt-2 tracking-tight">Бе навбат ва онлайн ба духтур нависед</h2>
+                    <p class="text-xs sm:text-sm text-blue-100 mt-2 font-medium">Сабти номи худро дар ин ҷо бо осонӣ анҷом диҳед ва дар вақти муайяншуда ба духтур муроҷиат кунед.</p>
+                </div>
+                <div class="relative z-10 bg-white/10 backdrop-blur-md p-4 rounded-2xl border border-white/20 text-center min-w-[140px]">
+                    <span class="block text-2xl font-extrabold" id="statsCount">0</span>
+                    <span class="text-[11px] text-blue-200 uppercase font-bold tracking-wider">Навбатҳои имрӯз</span>
+                </div>
+            </div>
+
+            <!-- Корти бақайдгирӣ -->
+            <div class="glass-card rounded-3xl shadow-2xl shadow-blue-500/10 border border-white dark:border-slate-800 p-6 sm:p-8">
+                <div class="text-center mb-6">
+                    <h3 class="text-xl font-extrabold text-slate-900 dark:text-white tracking-tight">Шакли Бақайдгирии Онлайн</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Маълумоти бақайдгирӣ ба таври худкор ба система фиристода мешавад.</p>
+                </div>
+
+                <!-- Формаи бақайдгирӣ -->
+                <div id="bookingForm" class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1.5">Ному насаби бемор</label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400"><i class="fa-solid fa-user text-xs"></i></span>
+                                <input type="text" id="userName" maxlength="80" placeholder="Масалан: Алиев Алишер" class="w-full pl-10 pr-4 py-3 bg-slate-50/50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl focus:outline-none focus:ring-2 focus:ring-blue-500 dark:text-white text-sm transition-all">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1.5">Рақами телефон</label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400"><i class="fa-solid fa-phone text-xs"></i></span>
+                                <input type="text" id="userContact" maxlength="30" placeholder="+992 900 00 00 00" class="w-full pl-10 pr-4 py-3 bg-slate-50/50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl focus:outline-none focus:ring-2 focus:ring-blue-500 dark:text-white text-sm transition-all">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1.5">Интихоби духтур</label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 pointer-events-none"><i class="fa-solid fa-stethoscope text-xs"></i></span>
+                                <select id="doctorSelect" onchange="renderTimeSlots()" class="w-full pl-10 pr-8 py-3 bg-slate-50/50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl focus:outline-none focus:ring-2 focus:ring-blue-500 dark:text-white text-sm appearance-none transition-all"></select>
+                                <span class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 pointer-events-none"><i class="fa-solid fa-chevron-down text-xs"></i></span>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1.5">Санаи қабул</label>
+                            <input type="date" id="bookDate" onchange="renderTimeSlots()" class="w-full px-4 py-3 bg-slate-50/50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl focus:outline-none focus:ring-2 focus:ring-blue-500 dark:text-white text-sm transition-all">
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex flex-wrap justify-between items-center gap-2 mb-1.5">
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Интихоби вақти қабул</label>
+                            <div class="flex items-center gap-3 text-[11px]">
+                                <span id="availableSlotsLabel" class="font-bold text-blue-600 dark:text-blue-400"></span>
+                                <span class="text-slate-400">Хокистарранг = банд ё дастнорас</span>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-4 sm:grid-cols-8 gap-2" id="timeSlotsContainer"></div>
+                        <input type="hidden" id="bookTime">
+                    </div>
+
+                    <button type="button" onclick="bookAppointment()" id="bookSubmitBtn" class="w-full mt-4 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold py-3.5 rounded-2xl transition-all duration-300 shadow-lg shadow-blue-500/30 flex items-center justify-center space-x-2">
+                        <i class="fa-solid fa-check-circle"></i>
+                        <span>ТАСДИҚ КАРДАНИ ҚАБУЛ</span>
+                    </button>
+                </div>
+
+                <!-- Чиптаи тасдиқшуда -->
+                <div id="ticketBox" class="hidden mt-6 bg-gradient-to-br from-blue-600 to-indigo-700 text-white rounded-3xl p-6 shadow-xl shadow-blue-500/20 relative overflow-hidden">
+                    <div class="absolute -right-10 -bottom-10 opacity-10 text-9xl">
+                        <i class="fa-solid fa-ticket"></i>
+                    </div>
+                    <div class="flex justify-between items-center mb-4 border-b border-white/20 pb-3 relative z-10">
+                        <span class="text-[10px] font-extrabold uppercase tracking-widest bg-white/20 px-3 py-1 rounded-full">Чиптаи Электронии Тасдиқшуда</span>
+                        <button type="button" onclick="copyTicketId()" title="Нусхабардории рақами чипта" id="tId" class="bg-white text-blue-700 text-xs px-3 py-1 rounded-full font-mono font-extrabold shadow-sm hover:bg-blue-50 transition-all"></button>
+                    </div>
+                    <div class="space-y-2.5 text-sm relative z-10">
+                        <p class="flex justify-between"><span class="text-blue-200">Бемор:</span> <strong id="tName" class="font-bold"></strong></p>
+                        <p class="flex justify-between"><span class="text-blue-200">Контакт:</span> <strong id="tContact" class="font-bold"></strong></p>
+                        <p class="flex justify-between"><span class="text-blue-200">Духтур:</span> <strong id="tDoctor" class="font-bold"></strong></p>
+                        <p class="flex justify-between"><span class="text-blue-200">Сана ва вақт:</span> <strong id="tDateTime" class="font-bold"></strong></p>
+                    </div>
+                    <div class="mt-6 flex flex-col sm:flex-row gap-3 relative z-10 no-print">
+                        <button type="button" onclick="window.print()" class="bg-white/20 hover:bg-white/30 text-white font-semibold py-2.5 px-4 rounded-xl text-xs transition-all border border-white/20"><i class="fa-solid fa-print mr-1"></i> Чоп / PDF</button>
+                        <button type="button" onclick="resetForm()" class="flex-1 bg-white/10 hover:bg-white/20 text-white font-semibold py-2.5 rounded-xl text-xs transition-all border border-white/20">Қабули навбатӣ</button>
+                        <button type="button" onclick="cancelBookingPrompt()" class="bg-red-500 hover:bg-red-600 text-white font-semibold py-2.5 px-4 rounded-xl text-xs transition-all shadow-md shadow-red-500/30">Бекор кардан</button>
+                    </div>
+                </div>
+
+                <!-- Ҷустуҷӯи навбатҳои фаъол аз рӯи рақами телефон -->
+                <div id="phoneLookupSection" class="mt-8 pt-6 border-t border-slate-100 dark:border-slate-800 space-y-3 no-print">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-200"><i class="fa-solid fa-magnifying-glass-location mr-1.5 text-blue-600"></i>Санҷиши навбатҳо аз рӯи телефон</h4>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400">Рақами телефони худро ворид кунед, то навбатҳои фаъоли худро бинед.</p>
+                        </div>
+                        <div class="flex gap-2 w-full sm:w-auto">
+                            <input type="text" id="lookupPhoneInput" onkeydown="if(event.key==='Enter') lookupBookingsByPhone()" maxlength="30" placeholder="+992 900 00 00 00" class="flex-1 sm:w-48 px-3.5 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-blue-500 dark:text-white">
+                            <button type="button" onclick="lookupBookingsByPhone()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs px-4 py-2 rounded-xl font-bold transition-all shadow-md">Санҷидан</button>
+                        </div>
+                    </div>
+                    <div id="phoneLookupResults" class="hidden space-y-2 pt-2"></div>
+                </div>
+
+                <!-- Бекоркунии зуд аз рӯи рақами чипта -->
+                <div class="mt-6 pt-6 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4 no-print">
+                    <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">Рақами чиптаи худро доред ва мехоҳед бекор кунед?</p>
+                    <div class="flex gap-2 w-full sm:w-auto">
+                        <input type="text" id="cancelInputId" maxlength="15" placeholder="Масалан: DOC-1234" class="px-4 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-blue-500 font-mono dark:text-white uppercase">
+                        <button type="button" onclick="cancelById()" class="bg-slate-900 hover:bg-slate-800 dark:bg-slate-700 text-white text-xs px-4 py-2 rounded-xl font-bold transition-all shadow-md">Бекоркунӣ</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= DOCTORS DIRECTORY SECTION ================= -->
+        <div id="doctorsTab" class="hidden space-y-6 transition-all duration-300">
+            <div class="text-center mb-4">
+                <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white">Духтурони Маркази мо</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Мутахассисони ботаҷриба ва соҳибихтисос</p>
+            </div>
+            <div class="max-w-md mx-auto">
+                <div class="relative">
+                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400"><i class="fa-solid fa-magnifying-glass text-xs"></i></span>
+                    <input type="text" id="doctorSearchInput" oninput="renderDoctorsDirectory()" placeholder="Ҷустуҷӯи духтур ё ихтисос..." class="w-full pl-10 pr-4 py-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl text-xs focus:outline-none focus:ring-2 focus:ring-blue-500 dark:text-white shadow-sm">
+                </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" id="doctorsGrid"></div>
+        </div>
+
+        <!-- ================= SECRET ADMIN SECTION ================= -->
+        <div id="adminTab" class="hidden glass-card rounded-3xl shadow-2xl shadow-slate-500/10 border border-white dark:border-slate-800 p-6 sm:p-8 transition-all duration-300">
+            <!-- Вуруди маъмур -->
+            <div id="adminLoginBox">
+                <div class="text-center mb-6">
+                    <div class="w-12 h-12 bg-slate-900 dark:bg-slate-700 text-white rounded-2xl mx-auto flex items-center justify-center mb-3 shadow-lg shadow-slate-900/20">
+                        <i class="fa-solid fa-shield-halved text-lg"></i>
+                    </div>
+                    <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white">Панели Маъмурӣ</h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Танҳо барои роҳбари тиббӣ</p>
+                </div>
+                <div class="space-y-4 max-w-sm mx-auto">
+                    <div>
+                        <input type="password" id="adminPasswordInput" onkeydown="if(event.key==='Enter') verifyAdmin()" placeholder="Пароли махфӣ" class="w-full px-4 py-3.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl focus:outline-none focus:ring-2 focus:ring-slate-900 text-sm text-center font-mono font-bold tracking-widest dark:text-white">
+                    </div>
+                    <span id="adminLoginError" class="block text-red-500 text-xs text-center font-bold"></span>
+                    <button type="button" onclick="verifyAdmin()" class="w-full bg-slate-900 hover:bg-black dark:bg-slate-700 dark:hover:bg-slate-600 text-white font-bold py-3.5 rounded-2xl transition-all shadow-xl shadow-slate-900/20 flex items-center justify-center space-x-2">
+                        <i class="fa-solid fa-key"></i>
+                        <span>Ворид шудан</span>
+                    </button>
+                    <button type="button" onclick="closeAdminAccess()" class="w-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 font-bold py-2.5 rounded-2xl text-xs transition-all">
+                        Бозгашт ба саҳифаи асосӣ
+                    </button>
+                </div>
+            </div>
+
+            <!-- Панели идоракунии маъмур -->
+            <div id="adminPanelContent" class="hidden space-y-8">
+                <div class="flex flex-wrap justify-between items-center gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
+                    <div>
+                        <h2 class="text-lg font-extrabold text-slate-900 dark:text-white">Идоракунии Системаи Тиббӣ</h2>
+                        <p class="text-[11px] text-slate-400">Назорати духтурон, соатҳои корӣ, навбатҳо ва танзимоти Telegram Bot</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <button type="button" onclick="exportBookingsCSV()" class="bg-emerald-50 dark:bg-emerald-950/50 hover:bg-emerald-100 text-emerald-700 dark:text-emerald-300 px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center space-x-1.5">
+                            <i class="fa-solid fa-file-csv"></i>
+                            <span>CSV</span>
+                        </button>
+                        <button type="button" onclick="logoutAdmin()" class="bg-red-50 dark:bg-red-950/50 hover:bg-red-100 text-red-600 px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center space-x-1.5">
+                            <i class="fa-solid fa-right-from-bracket"></i>
+                            <span>Баромадан</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Омори зуд -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                    <div class="p-4 rounded-2xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-100 dark:border-blue-900">
+                        <div class="text-[11px] font-bold text-blue-600 dark:text-blue-400 uppercase">Ҳамаи навбатҳо</div>
+                        <div class="text-xl font-extrabold mt-1" id="adminTotalBookings">0</div>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900">
+                        <div class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 uppercase">Имрӯз</div>
+                        <div class="text-xl font-extrabold mt-1" id="adminTodayBookings">0</div>
+                    </div>
+                    <div class="col-span-2 sm:col-span-1 p-4 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-100 dark:border-emerald-900">
+                        <div class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 uppercase">Духтурони дар кор</div>
+                        <div class="text-xl font-extrabold mt-1" id="adminActiveDoctors">0</div>
+                    </div>
+                </div>
+
+                <!-- Танзимоти Telegram Bot -->
+                <div class="space-y-4 bg-sky-50/60 dark:bg-sky-950/30 p-5 rounded-3xl border border-sky-200 dark:border-sky-900">
+                    <h3 class="font-extrabold text-sm text-slate-900 dark:text-white flex items-center"><i class="fa-brands fa-telegram mr-2 text-sky-600 text-lg"></i>Танзимоти Telegram Bot</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Token ва Chat ID дар сервер (Railway) нигоҳ дошта мешаванд ва дар браузер намоён нестанд.</p>
+                    <div class="flex justify-end gap-2">
+                        <button type="button" onclick="testBotConnection()" class="bg-slate-900 hover:bg-black text-white text-xs font-bold px-4 py-2.5 rounded-xl transition-all shadow-md">Санҷиши пайваст</button>
+                    </div>
+                </div>
+
+                <!-- Идоракунии духтурон -->
+                <div class="space-y-4 bg-slate-50/60 dark:bg-slate-800/40 p-5 rounded-3xl border border-slate-200/60 dark:border-slate-700">
+                    <div class="flex justify-between items-center">
+                        <h3 class="font-extrabold text-sm text-slate-900 dark:text-white flex items-center"><i class="fa-solid fa-user-doctor mr-2 text-blue-600"></i>Илова / Таҳрири Духтурон, Вақтҳои Корӣ ва Ҳолати Онҳо</h3>
+                        <button type="button" onclick="openDoctorModalForAdd()" class="bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 rounded-xl text-xs font-bold shadow-md shadow-blue-500/20 flex items-center space-x-1"><i class="fa-solid fa-plus"></i><span>Духтури нав</span></button>
+                    </div>
+                    <div class="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-700">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 font-bold border-b border-slate-200 dark:border-slate-700">
+                                    <th class="p-3">Духтур</th>
+                                    <th class="p-3">Ихтисос ва Вақтҳо</th>
+                                    <th class="p-3">Ҳолати имрӯз</th>
+                                    <th class="p-3 text-right">Амалҳо</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminDoctorsTableBody" class="divide-y divide-slate-200 dark:divide-slate-700 font-medium text-slate-700 dark:text-slate-300"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Навбатҳои фаъол -->
+                <div class="space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2">
+                        <h3 class="font-extrabold text-sm text-slate-900 dark:text-white flex items-center"><i class="fa-solid fa-calendar-check mr-2 text-indigo-600"></i>Навбатҳои Фаъол дар База</h3>
+                        <input type="text" id="adminBookingSearch" oninput="loadAdminBookingsTable()" placeholder="Ҷустуҷӯ аз рӯи рақами чипта, ном, духтур..." class="px-3.5 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-blue-500 dark:text-white">
+                    </div>
+                    <div class="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-700">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 font-bold border-b border-slate-200 dark:border-slate-700">
+                                    <th class="p-3.5">Рақами чипта</th>
+                                    <th class="p-3.5">Ном</th>
+                                    <th class="p-3.5">Контакт</th>
+                                    <th class="p-3.5">Духтур</th>
+                                    <th class="p-3.5">Сана ва Соат</th>
+                                    <th class="p-3.5 text-right">Амал</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminTableBody" class="divide-y divide-slate-200 dark:divide-slate-700 font-medium text-slate-700 dark:text-slate-300"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Равзанаи паёмҳо ва тасдиқ -->
+    <div id="customModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl border border-slate-100 dark:border-slate-800">
+            <div id="modalIcon" class="w-12 h-12 rounded-2xl mx-auto flex items-center justify-center mb-3 text-lg"></div>
+            <h4 id="modalTitle" class="text-lg font-extrabold text-slate-900 dark:text-white mb-1"></h4>
+            <p id="modalText" class="text-xs text-slate-500 dark:text-slate-400 mb-6 font-medium whitespace-pre-line"></p>
+            <div id="modalActions" class="flex gap-2">
+                <button type="button" id="modalConfirmBtn" class="hidden flex-1 bg-red-600 hover:bg-red-700 text-white font-bold py-3 rounded-2xl text-xs transition-all shadow-md">Тасдиқ</button>
+                <button type="button" onclick="closeModal()" class="flex-1 bg-slate-900 hover:bg-black dark:bg-slate-700 text-white font-bold py-3 rounded-2xl text-xs transition-all shadow-md">Фаҳмидам</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Равзанаи илова ё таҳрири духтур -->
+    <div id="doctorEditModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 dark:border-slate-800 space-y-4 max-h-[90vh] overflow-y-auto">
+            <h3 id="docModalTitle" class="text-base font-extrabold text-slate-900 dark:text-white">Илова ё Таҳрири Духтур</h3>
+            <input type="hidden" id="editDocIndex" value="-1">
+            <div class="space-y-3 text-xs">
+                <div>
+                    <label class="block font-bold text-slate-600 dark:text-slate-300 mb-1">Номи духтур (Масалан: Др. Носиров)</label>
+                    <input type="text" id="modalDocName" maxlength="60" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 dark:text-white">
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-600 dark:text-slate-300 mb-1">Ихтисос (Масалан: Кардиолог)</label>
+                    <input type="text" id="modalDocSpec" maxlength="60" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 dark:text-white">
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-600 dark:text-slate-300 mb-1">Таҷриба ва рейтинг</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <input type="text" id="modalDocExp" maxlength="40" placeholder="10 сола таҷриба" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none dark:text-white">
+                        <input type="text" id="modalDocRating" maxlength="10" placeholder="4.9" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none dark:text-white">
+                    </div>
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-600 dark:text-slate-300 mb-1">Соатҳои кории духтур (бо вергул ё фосила ҷудо кунед)</label>
+                    <input type="text" id="modalDocSlots" maxlength="140" placeholder="08:30, 09:30, 10:30, 14:00, 15:00" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono dark:text-white">
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-600 dark:text-slate-300 mb-1">Рӯзҳои ғайрикорӣ (YYYY-MM-DD, бо вергул ҷудо кунед)</label>
+                    <input type="text" id="modalDocAbsentDates" maxlength="200" placeholder="2026-12-01, 2026-12-05" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono dark:text-white">
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-600 dark:text-slate-300 mb-1">Суроғаи расми акс (Image URL)</label>
+                    <input type="text" id="modalDocImg" maxlength="300" placeholder="https://placehold.co/150x150/3b82f6/ffffff?text=Духтур" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 dark:text-white">
+                </div>
+            </div>
+            <div class="flex gap-2 pt-2">
+                <button type="button" onclick="closeDoctorModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold py-2.5 rounded-xl transition-all">Бекор кардан</button>
+                <button type="button" onclick="saveDoctorFromModal()" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-xl transition-all shadow-md">Сабт кардан</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= AI YORDAMCHI (VOICE & TEXT ASSISTANT) ================= -->
+    <div id="aiAssistantWrapper" class="fixed bottom-5 right-5 z-40 flex flex-col items-end">
+        <!-- Chat Window -->
+        <div id="aiChatPanel" class="hidden mb-3 w-[92vw] sm:w-[400px] max-h-[78vh] glass-card rounded-3xl shadow-2xl border border-white/80 dark:border-slate-700 flex flex-col overflow-hidden">
+            <!-- Header -->
+            <div class="bg-gradient-to-r from-blue-600 to-indigo-700 text-white px-4 py-3.5 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-9 h-9 rounded-2xl bg-white/20 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-robot text-base"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="font-extrabold text-sm truncate">AI Ёрдамчӣ</div>
+                        <div id="aiStatusSubtext" class="text-[10px] text-blue-100 truncate">Овозӣ ва хаттӣ • Забони ҷорӣ: Тоҷикӣ</div>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" id="aiVoiceToggleBtn" onclick="toggleAiVoiceOutput()" title="Овоздиҳии AI (Гап задан)" class="px-2.5 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-[11px] font-bold flex items-center gap-1 transition-all">
+                        <i id="aiVoiceIcon" class="fa-solid fa-volume-high"></i>
+                        <span id="aiVoiceLabel">Овоз: Фаъол</span>
+                    </button>
+                    <button type="button" onclick="toggleAiAssistant()" aria-label="Пӯшидан" class="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center transition-all">
+                        <i class="fa-solid fa-xmark text-sm"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Messages Area -->
+            <div id="aiMessagesContainer" class="ai-messages-scroll p-3.5 space-y-3 overflow-y-auto flex-1 min-h-[250px] max-h-[46vh] text-xs"></div>
+
+            <!-- Quick Symptom / Booking Chips -->
+            <div class="px-3.5 py-2 bg-slate-50/90 dark:bg-slate-800/70 border-t border-slate-200/70 dark:border-slate-700/70 flex gap-1.5 overflow-x-auto no-print">
+                <button type="button" onclick="sendQuickAiPrompt('Дандонам дард мекунад, имрӯз соати 10:30 бақайд гиред')" class="shrink-0 px-2.5 py-1 rounded-full bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200/70 dark:border-blue-800 text-[10px] font-bold hover:bg-blue-100 transition-all">
+                    🦷 Дандон дард (10:30)
+                </button>
+                <button type="button" onclick="sendQuickAiPrompt('Дандонам дард мекунад, ба кадом духтур муроҷиат кунам?')" class="shrink-0 px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800 text-[10px] font-bold hover:bg-indigo-100 transition-all">
+                    🩺 Стоматолог / Дандон
+                </button>
+                <button type="button" onclick="sendQuickAiPrompt('Дилам дард мекунад, фардо соати 09:30 банд кунед')" class="shrink-0 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800 text-[10px] font-bold hover:bg-emerald-100 transition-all">
+                    ❤️ Дил / 09:30
+                </button>
+            </div>
+
+            <!-- Input + Mic Row -->
+            <div class="p-3 bg-white/95 dark:bg-slate-900/95 border-t border-slate-200/70 dark:border-slate-800 flex items-center gap-2">
+                <button type="button" id="aiMicBtn" onclick="toggleAiVoiceInput()" title="Овозӣ гап занед (Микрофон)" class="w-10 h-10 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 flex items-center justify-center shrink-0 transition-all">
+                    <i id="aiMicIcon" class="fa-solid fa-microphone text-sm"></i>
+                </button>
+                <input type="text" id="aiChatInput" onkeydown="if(event.key==='Enter') handleAiUserSend()" placeholder="Нависед ё овозӣ гӯед..." class="flex-1 px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl text-xs focus:outline-none focus:ring-2 focus:ring-blue-500 dark:text-white">
+                <button type="button" onclick="handleAiUserSend()" aria-label="Фиристодан" class="w-10 h-10 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white flex items-center justify-center shrink-0 shadow-md shadow-blue-500/25 transition-all">
+                    <i class="fa-solid fa-paper-plane text-xs"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Floating Trigger Button -->
+        <button type="button" id="aiAssistantFab" onclick="toggleAiAssistant()" class="ai-pulse-ring relative bg-gradient-to-r from-blue-600 to-indigo-700 hover:from-blue-700 hover:to-indigo-800 text-white px-4 py-3 rounded-full shadow-2xl shadow-blue-600/35 flex items-center gap-2.5 font-extrabold text-xs">
+            <i class="fa-solid fa-robot text-base"></i>
+            <span>AI Ёрдамчӣ</span>
+        </button>
+    </div>
+
+    <footer class="text-center py-6 px-4 text-xs text-slate-400 font-medium space-y-1">
+        <div>Таҳиякунанда: <strong class="text-slate-500 dark:text-slate-300">Sardor Yuldoshev</strong> • Тамос: <a href="tel:+992031055252" class="hover:text-blue-500 transition-colors">+992 031055252</a></div>
+        <div>&copy; 2026 MedCare Tjk. Ҳамаи ҳуқуқҳо ҳифз шудаанд.</div>
+    </footer>
+
+    <script>
+        const DEFAULT_FALLBACK_IMG = "https://placehold.co/150x150/3b82f6/ffffff?text=Духтур";
+        const defaultTimeSlots = ["08:30", "09:30", "10:30", "11:30", "14:00", "15:00", "16:00", "17:00"];
+
+        const defaultDoctors = [
+            { name: "Др. Исмоилов", spec: "Кардиолог", exp: "12 сола таҷриба", rating: "4.9", img: "https://placehold.co/150x150/3b82f6/ffffff?text=Исмоилов", slots: [...defaultTimeSlots], absentDates: [] },
+            { name: "Др. Раҳимова", spec: "Педиатр", exp: "9 сола таҷриба", rating: "4.8", img: "https://placehold.co/150x150/ec4899/ffffff?text=Раҳимова", slots: [...defaultTimeSlots], absentDates: [] },
+            { name: "Др. Каримов", spec: "Стоматолог", exp: "15 сола таҷриба", rating: "5.0", img: "https://placehold.co/150x150/10b981/ffffff?text=Каримов", slots: [...defaultTimeSlots], absentDates: [] },
+            { name: "Др. Саидов", spec: "Терапевт", exp: "8 сола таҷриба", rating: "4.7", img: "https://placehold.co/150x150/6366f1/ffffff?text=Саидов", slots: [...defaultTimeSlots], absentDates: [] },
+            { name: "Др. Назарова", spec: "Невропатолог", exp: "11 сола таҷриба", rating: "4.9", img: "https://placehold.co/150x150/8b5cf6/ffffff?text=Назарова", slots: [...defaultTimeSlots], absentDates: [] }
+        ];
+
+        let selectedTimeSlot = null;
+        let currentActiveBooking = null;
+        let isAdminAuthenticated = false;
+        let adminToken = "";
+        let failedAdminAttempts = 0;
+        let adminLockUntil = 0;
+        let lastBookingTimestamp = 0;
+        let pendingConfirmCallback = null;
+        let logoClickCount = 0;
+        let logoClickTimer = null;
+        // AI Yordamchi state (defaults to Tajik 'tg' until user speaks/types in another language)
+        let aiSpeechEnabled = true;
+        let aiRecognition = null;
+        let aiIsListening = false;
+        let aiActiveLang = 'tg';
+        let aiDraftBooking = {
+            specKeyword: null,
+            doctorFull: null,
+            date: null,
+            time: null,
+            name: null,
+            contact: null,
+            lang: 'tg'
+        };
+        let aiPendingAbsenceReschedule = null;
+
+        /**
+         * Opens the hidden admin view via secret owner triggers without exposing it in public nav.
+         */
+        function openSecretAdmin() {
+            switchTab('admin');
+            if (!isAdminAuthenticated) {
+                setTimeout(() => {
+                    document.getElementById('adminPasswordInput')?.focus();
+                }, 50);
+            }
+        }
+
+        /**
+         * Hides the admin panel and returns to the client tab.
+         */
+        function closeAdminAccess() {
+            isAdminAuthenticated = false;
+            adminToken = "";
+            document.getElementById('adminLoginBox').classList.remove('hidden');
+            document.getElementById('adminPanelContent').classList.add('hidden');
+            document.getElementById('adminPasswordInput').value = "";
+            document.getElementById('adminLoginError').innerText = "";
+            if (window.location.hash === '#admin') {
+                history.replaceState(null, '', window.location.pathname + window.location.search);
+            }
+            switchTab('client');
+        }
+
+        /**
+         * Reveals the admin screen after 5 rapid clicks on the clinic logo.
+         */
+        function handleLogoSecretClick() {
+            logoClickCount++;
+            clearTimeout(logoClickTimer);
+            if (logoClickCount >= 5) {
+                logoClickCount = 0;
+                openSecretAdmin();
+                return;
+            }
+            logoClickTimer = setTimeout(() => {
+                logoClickCount = 0;
+            }, 1500);
+        }
+
+        /**
+         * Checks query parameter (?admin=1) or hash (#admin) for secret admin access.
+         */
+        function checkSecretAdminTrigger() {
+            const params = new URLSearchParams(window.location.search);
+            if (params.get('admin') === '1' || window.location.hash === '#admin') {
+                openSecretAdmin();
+            }
+        }
+
+        /**
+         * Returns today's date string in YYYY-MM-DD using local device clock.
+         */
+        function getLocalTodayStr() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        /**
+         * Returns an offset date string (in days from today) in YYYY-MM-DD.
+         */
+        function getOffsetDateStr(offsetDays) {
+            const d = new Date();
+            d.setDate(d.getDate() + Number(offsetDays || 0));
+            const year = d.getFullYear();
+            const month = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        /**
+         * Escapes HTML special characters to prevent XSS injection.
+         */
+        function escapeHTML(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        /**
+         * Sanitizes avatar URLs and falls back to DEFAULT_FALLBACK_IMG.
+         */
+        function sanitizeImageUrl(url) {
+            const trimmed = String(url ?? '').trim();
+            if (!trimmed) return DEFAULT_FALLBACK_IMG;
+            if (/^https?:\/\//i.test(trimmed) || /^data:image\/(png|jpe?g|webp|gif);base64,/i.test(trimmed)) {
+                return trimmed;
+            }
+            return DEFAULT_FALLBACK_IMG;
+        }
+
+        /**
+         * Safely parses JSON strings from localStorage.
+         */
+        function safeJsonParse(key, fallback) {
+            try {
+                const raw = localStorage.getItem(key);
+                if (!raw) return fallback;
+                const parsed = JSON.parse(raw);
+                return parsed ?? fallback;
+            } catch (err) {
+                return fallback;
+            }
+        }
+
+        /**
+         * Normalizes time slot strings (e.g. "8:30" -> "08:30") and deduplicates them.
+         */
+        function parseTimeSlotsInput(rawSlots) {
+            const items = Array.isArray(rawSlots)
+                ? rawSlots
+                : String(rawSlots ?? '').split(/[\s,]+/);
+
+            const normalized = [];
+            for (const item of items) {
+                const trimmed = String(item).trim();
+                const match = /^(\d{1,2}):(\d{2})$/.exec(trimmed);
+                if (!match) continue;
+                const hh = Number(match[1]);
+                const mm = Number(match[2]);
+                if (hh < 0 || hh > 23 || mm < 0 || mm > 59) continue;
+                const slot = `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+                if (!normalized.includes(slot)) {
+                    normalized.push(slot);
+                }
+            }
+            return normalized.length > 0 ? normalized : [...defaultTimeSlots];
+        }
+
+        /**
+         * Parses valid YYYY-MM-DD absent dates from input or array.
+         */
+        function parseAbsentDatesInput(rawDates) {
+            const items = Array.isArray(rawDates)
+                ? rawDates
+                : String(rawDates ?? '').split(/[\s,]+/);
+
+            const valid = [];
+            for (const item of items) {
+                const trimmed = String(item).trim();
+                if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed) && !valid.includes(trimmed)) {
+                    valid.push(trimmed);
+                }
+            }
+            return valid;
+        }
+
+        /**
+         * Loads doctor records with custom slots and absent dates.
+         */
+        function getDoctors() {
+            let docs = safeJsonParse('medCareDoctors', null);
+            if (!Array.isArray(docs) || docs.length === 0) {
+                docs = defaultDoctors.map(d => ({ ...d, slots: [...d.slots], absentDates: [...d.absentDates] }));
+                try {
+                    localStorage.setItem('medCareDoctors', JSON.stringify(docs));
+                } catch (err) {
+                    console.error("Failed to seed doctors:", err);
+                }
+            }
+            return docs.map(d => ({
+                name: String(d.name || "Духтур").slice(0, 60),
+                spec: String(d.spec || "Мутахассис").slice(0, 60),
+                exp: String(d.exp || "Таҷрибадор").slice(0, 40),
+                rating: String(d.rating || "4.9").slice(0, 10),
+                img: sanitizeImageUrl(d.img),
+                slots: parseTimeSlotsInput(d.slots),
+                absentDates: parseAbsentDatesInput(d.absentDates)
+            }));
+        }
+
+        /**
+         * Saves updated doctor list and refreshes client & admin views.
+         */
+        function saveDoctors(docs) {
+            try {
+                localStorage.setItem('medCareDoctors', JSON.stringify(docs));
+            } catch (err) {
+                showModal("Хатогӣ", "Маълумоти духтуронро сабт кардан ғайриимкон аст.", "error");
+                return;
+            }
+            renderDoctorsDirectory();
+            populateDoctorSelect();
+            renderTimeSlots();
+            if (isAdminAuthenticated) {
+                loadAdminDoctorsTable();
+                updateAdminDashboardStats();
+            }
+        }
+
+        /**
+         * Finds the doctor object matching the selected option string ("Name (Spec)").
+         */
+        function getDoctorForOption(doctorOptionValue) {
+            const doctors = getDoctors();
+            const cleanDocName = String(doctorOptionValue || "").split(' (')[0];
+            return doctors.find(d => d.name === cleanDocName) || doctors[0] || null;
+        }
+
+        // Old versions stored the Telegram token in the browser: remove it.
+        try { localStorage.removeItem('medCareBotSettings'); } catch (e) {}
+
+        window.onload = function() {
+            const today = getLocalTodayStr();
+            const dateInput = document.getElementById('bookDate');
+            dateInput.value = today;
+            dateInput.min = today;
+
+            populateDoctorSelect();
+            renderTimeSlots();
+            renderDoctorsDirectory();
+            updateStats();
+            initAiAssistant();
+
+            if (localStorage.getItem('theme') === 'dark') {
+                document.documentElement.classList.add('dark');
+                document.getElementById('themeIcon').className = "fa-solid fa-sun text-sm text-amber-400";
+            }
+
+            const confirmBtn = document.getElementById('modalConfirmBtn');
+            confirmBtn.addEventListener('click', () => {
+                const cb = pendingConfirmCallback;
+                closeModal();
+                if (typeof cb === 'function') cb();
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.ctrlKey && e.shiftKey && (e.key === 'A' || e.key === 'a' || e.code === 'KeyA')) {
+                    e.preventDefault();
+                    openSecretAdmin();
+                }
+            });
+
+            window.addEventListener('hashchange', checkSecretAdminTrigger);
+            checkSecretAdminTrigger();
+        };
+
+        function toggleDarkMode() {
+            const html = document.documentElement;
+            const icon = document.getElementById('themeIcon');
+            if (html.classList.contains('dark')) {
+                html.classList.remove('dark');
+                localStorage.setItem('theme', 'light');
+                icon.className = "fa-solid fa-moon text-sm";
+            } else {
+                html.classList.add('dark');
+                localStorage.setItem('theme', 'dark');
+                icon.className = "fa-solid fa-sun text-sm text-amber-400";
+            }
+        }
+
+        /**
+         * Renders time slots based on the selected doctor's custom schedule, absences, and existing bookings.
+         */
+        function renderTimeSlots() {
+            const container = document.getElementById('timeSlotsContainer');
+            const labelEl = document.getElementById('availableSlotsLabel');
+            const doctor = document.getElementById('doctorSelect').value;
+            const date = document.getElementById('bookDate').value;
+            const bookings = getBookings();
+            const foundDoc = getDoctorForOption(doctor);
+            const doctorSlots = foundDoc ? foundDoc.slots : defaultTimeSlots;
+            const isDoctorAbsent = Boolean(foundDoc && foundDoc.absentDates && foundDoc.absentDates.includes(date));
+
+            container.innerHTML = "";
+            selectedTimeSlot = null;
+            document.getElementById('bookTime').value = "";
+
+            let availableCount = 0;
+
+            doctorSlots.forEach(time => {
+                const isBooked = bookings.some(b => b.doctor === doctor && b.date === date && b.time === time);
+                const disabled = isBooked || isDoctorAbsent;
+                if (!disabled) availableCount++;
+
+                const btn = document.createElement('button');
+                btn.type = "button";
+                btn.disabled = disabled;
+                btn.innerText = isBooked ? `${time} ×` : time;
+
+                if (disabled) {
+                    btn.className = "py-2 px-1 text-xs font-bold rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-200/70 dark:bg-slate-800/40 text-slate-400 dark:text-slate-600 cursor-not-allowed line-through";
+                } else {
+                    btn.className = "py-2 px-1 text-xs font-bold rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:border-blue-500 hover:bg-blue-50 transition-all";
+                    btn.onclick = () => selectTime(time, btn);
+                }
+                container.appendChild(btn);
+            });
+
+            if (labelEl) {
+                labelEl.innerText = isDoctorAbsent
+                    ? "Духтур дар ин сана ба кор намеояд"
+                    : `Вақтҳои озод: ${availableCount} / ${doctorSlots.length}`;
+            }
+        }
+
+        function selectTime(time, element) {
+            document.querySelectorAll('#timeSlotsContainer button:not(:disabled)').forEach(b => {
+                b.className = "py-2 px-1 text-xs font-bold rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:border-blue-500 hover:bg-blue-50 transition-all";
+            });
+            element.className = "py-2 px-1 text-xs font-bold rounded-xl border border-blue-600 bg-blue-600 text-white shadow-md shadow-blue-500/20 transition-all";
+            selectedTimeSlot = time;
+            document.getElementById('bookTime').value = time;
+        }
+
+        function populateDoctorSelect() {
+            const doctors = getDoctors();
+            const select = document.getElementById('doctorSelect');
+            const prevValue = select.value;
+            select.innerHTML = "";
+            doctors.forEach(doc => {
+                const fullName = `${doc.name} (${doc.spec})`;
+                const opt = document.createElement('option');
+                opt.value = fullName;
+                opt.innerText = fullName;
+                select.appendChild(opt);
+            });
+            if (prevValue && Array.from(select.options).some(o => o.value === prevValue)) {
+                select.value = prevValue;
+            }
+        }
+
+        /**
+         * Renders the doctor directory cards with search filtering and today's status badge.
+         */
+        function renderDoctorsDirectory() {
+            const grid = document.getElementById('doctorsGrid');
+            const searchTerm = (document.getElementById('doctorSearchInput')?.value || "").trim().toLowerCase();
+            grid.innerHTML = "";
+            const doctors = getDoctors();
+            const today = getLocalTodayStr();
+
+            const filtered = doctors.filter(doc =>
+                doc.name.toLowerCase().includes(searchTerm) ||
+                doc.spec.toLowerCase().includes(searchTerm)
+            );
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-8 text-xs text-slate-400 font-medium">Бо ин ном ё ихтисос духтур ёфт нашуд.</div>`;
+                return;
+            }
+
+            filtered.forEach(doc => {
+                const isAbsentToday = doc.absentDates && doc.absentDates.includes(today);
+                const statusBadge = isAbsentToday
+                    ? `<span class="bg-red-50 dark:bg-red-950/60 text-red-600 dark:text-red-400 text-[10px] font-extrabold px-3 py-1 rounded-full mb-2 block"><i class="fa-solid fa-ban mr-1"></i>Имрӯз ба кор намеояд</span>`
+                    : `<span class="bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 text-[10px] font-extrabold px-3 py-1 rounded-full mb-2 block"><i class="fa-solid fa-check mr-1"></i>Дар кор / Омода</span>`;
+
+                const safeName = escapeHTML(doc.name);
+                const safeSpec = escapeHTML(doc.spec);
+                const safeExp = escapeHTML(doc.exp);
+                const safeRating = escapeHTML(doc.rating);
+                const safeImg = escapeHTML(doc.img);
+                const fullLabel = `${doc.name} (${doc.spec})`;
+                const encodedFullLabel = encodeURIComponent(fullLabel);
+
+                grid.innerHTML += `
+                    <div class="glass-card rounded-3xl p-6 border border-white dark:border-slate-800 shadow-xl shadow-slate-500/5 text-center flex flex-col items-center">
+                        <img src="${safeImg}" alt="${safeName}" class="w-20 h-20 rounded-2xl object-cover mb-4 shadow-md border-2 border-white dark:border-slate-700" onerror="this.src='${DEFAULT_FALLBACK_IMG}'">
+                        <h4 class="font-extrabold text-slate-900 dark:text-white text-base">${safeName}</h4>
+                        <span class="inline-block bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 text-[11px] font-bold px-3 py-0.5 rounded-full mt-1 mb-2">${safeSpec}</span>
+                        ${statusBadge}
+                        <p class="text-xs text-slate-400 font-medium mb-4">${safeExp} • <span class="text-amber-500 font-bold"><i class="fa-solid fa-star mr-1"></i>${safeRating}</span></p>
+                        <button type="button" onclick="bookSpecificDoctor(decodeURIComponent('${encodedFullLabel}'))" class="w-full bg-slate-900 hover:bg-black dark:bg-slate-700 dark:hover:bg-slate-600 text-white text-xs font-bold py-2.5 rounded-xl transition-all shadow-md">Қабул ба ин духтур</button>
+                    </div>
+                `;
+            });
+        }
+
+        function bookSpecificDoctor(doctorFullName) {
+            switchTab('client');
+            const select = document.getElementById('doctorSelect');
+            for (let i = 0; i < select.options.length; i++) {
+                if (select.options[i].value === doctorFullName) {
+                    select.selectedIndex = i;
+                    break;
+                }
+            }
+            renderTimeSlots();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        /**
+         * Switches between client, doctors directory, and secret admin sections.
+         */
+        function switchTab(tab) {
+            const tabs = ['clientTab', 'doctorsTab', 'adminTab'];
+            const navs = ['navClient', 'navDoctors'];
+            const mNavs = ['mNavClient', 'mNavDoctors'];
+
+            tabs.forEach(t => document.getElementById(t).classList.add('hidden'));
+            navs.forEach(n => document.getElementById(n).className = "px-3 sm:px-4 py-2 text-xs font-bold rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 transition-all duration-300");
+            mNavs.forEach(mn => document.getElementById(mn).className = "text-xs font-bold text-slate-500 dark:text-slate-400 flex flex-col items-center");
+
+            if (tab === 'admin') {
+                document.getElementById('adminTab').classList.remove('hidden');
+                return;
+            }
+
+            const activeIndex = tab === 'doctors' ? 1 : 0;
+            document.getElementById(tabs[activeIndex]).classList.remove('hidden');
+            document.getElementById(navs[activeIndex]).className = "px-3 sm:px-4 py-2 text-xs font-bold rounded-lg bg-blue-600 text-white shadow-md shadow-blue-500/20 transition-all duration-300";
+            document.getElementById(mNavs[activeIndex]).className = "text-xs font-bold text-blue-600 flex flex-col items-center";
+        }
+
+        function getBookings() {
+            const list = safeJsonParse('doctorBookings', []);
+            return Array.isArray(list) ? list : [];
+        }
+
+        function saveBookings(bookings) {
+            try {
+                localStorage.setItem('doctorBookings', JSON.stringify(bookings));
+            } catch (err) {
+                showModal("Хатогӣ", "Маълумоти қабулро сабт кардан ғайриимкон аст.", "error");
+                return;
+            }
+            updateStats();
+            renderTimeSlots();
+            refreshPhoneLookupIfVisible();
+            if (isAdminAuthenticated) {
+                loadAdminBookingsTable();
+                updateAdminDashboardStats();
+            }
+        }
+
+        function updateStats() {
+            const bookings = getBookings();
+            const todayStr = getLocalTodayStr();
+            const todayCount = bookings.filter(b => b.date === todayStr).length;
+            document.getElementById('statsCount').innerText = todayCount;
+        }
+
+        function updateAdminDashboardStats() {
+            const bookings = getBookings();
+            const doctors = getDoctors();
+            const todayStr = getLocalTodayStr();
+            const todayBookings = bookings.filter(b => b.date === todayStr).length;
+            const activeDoctors = doctors.filter(d => !(d.absentDates && d.absentDates.includes(todayStr))).length;
+
+            document.getElementById('adminTotalBookings').innerText = bookings.length;
+            document.getElementById('adminTodayBookings').innerText = todayBookings;
+            document.getElementById('adminActiveDoctors').innerText = `${activeDoctors} / ${doctors.length}`;
+        }
+
+        function generateUniqueTicketId(existingBookings) {
+            let candidate = "";
+            let attempts = 0;
+            do {
+                const rand = Math.floor(1000 + Math.random() * 9000);
+                candidate = `DOC-${rand}`;
+                attempts++;
+            } while (existingBookings.some(b => b.id === candidate) && attempts < 100);
+            return candidate;
+        }
+
+        function normalizePhoneDigits(phone) {
+            return String(phone ?? '').replace(/\D/g, '');
+        }
+
+        /**
+         * Looks up active bookings for a patient phone number and renders matching tickets.
+         */
+        function lookupBookingsByPhone() {
+            const rawPhone = document.getElementById('lookupPhoneInput').value.trim();
+            const digits = normalizePhoneDigits(rawPhone);
+            const resultsBox = document.getElementById('phoneLookupResults');
+
+            if (digits.length < 7) {
+                showModal("Рақами телефон", "Лутфан рақами телефони дурустро (ҳад ақал 7 рақам) ворид кунед!", "error");
+                return;
+            }
+
+            const bookings = getBookings();
+            const matches = bookings.filter(b => {
+                const bDigits = normalizePhoneDigits(b.contact);
+                return bDigits === digits || bDigits.endsWith(digits) || digits.endsWith(bDigits);
+            });
+
+            resultsBox.classList.remove('hidden');
+
+            if (matches.length === 0) {
+                resultsBox.innerHTML = `
+                    <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-xs text-slate-500 dark:text-slate-400">
+                        Бо ин рақами телефон ҳоло ягон навбати фаъол ёфт нашуд.
+                    </div>
+                `;
+                return;
+            }
+
+            resultsBox.innerHTML = matches.map(b => `
+                <div class="p-3.5 rounded-2xl bg-blue-50/70 dark:bg-slate-800 border border-blue-100 dark:border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                    <div class="space-y-0.5">
+                        <div class="flex items-center gap-2">
+                            <span class="font-mono font-extrabold text-blue-700 dark:text-blue-400">${escapeHTML(b.id)}</span>
+                            <span class="font-bold text-slate-800 dark:text-white">${escapeHTML(b.name)}</span>
+                        </div>
+                        <div class="text-slate-600 dark:text-slate-300">${escapeHTML(b.doctor)} • <strong>${escapeHTML(b.date)}</strong> / <strong>${escapeHTML(b.time)}</strong></div>
+                    </div>
+                    <button type="button" onclick="cancelBySpecificId('${escapeHTML(b.id)}')" class="self-start sm:self-center bg-red-50 hover:bg-red-100 text-red-600 dark:bg-red-950/60 dark:text-red-400 px-3 py-1.5 rounded-xl font-bold transition-all">
+                        Бекор кардан
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function refreshPhoneLookupIfVisible() {
+            const resultsBox = document.getElementById('phoneLookupResults');
+            const inputVal = document.getElementById('lookupPhoneInput')?.value.trim();
+            if (resultsBox && !resultsBox.classList.contains('hidden') && normalizePhoneDigits(inputVal).length >= 7) {
+                lookupBookingsByPhone();
+            }
+        }
+
+        /**
+         * Validates and saves a new patient appointment and optionally sends a Telegram alert.
+         */
+        async function bookAppointment() {
+            const nowTs = Date.now();
+            if (nowTs - lastBookingTimestamp < 2500) {
+                showModal("Оромтар", "Лутфан чанд сония интизор шавед ва сипас дубора кӯшиш кунед.", "error");
+                return;
+            }
+
+            const name = document.getElementById('userName').value.trim().replace(/\s+/g, ' ');
+            const contact = document.getElementById('userContact').value.trim();
+            const doctor = document.getElementById('doctorSelect').value;
+            const date = document.getElementById('bookDate').value;
+            const time = document.getElementById('bookTime').value;
+
+            if (!name || name.length < 3) {
+                showModal("Диққат!", "Лутфан ному насаби пурраи беморро (ҳад ақал 3 ҳарф) ворид кунед!", "error");
+                return;
+            }
+
+            const digitsOnly = normalizePhoneDigits(contact);
+            if (!contact || digitsOnly.length < 7) {
+                showModal("Рақами телефон", "Лутфан рақами телефони дурустро ворид кунед!", "error");
+                return;
+            }
+
+            const foundDoc = getDoctorForOption(doctor);
+            const allowedSlots = foundDoc ? foundDoc.slots : defaultTimeSlots;
+
+            if (!date || !time || !allowedSlots.includes(time)) {
+                showModal("Диққат!", "Лутфан сана ва вақти қабулро интихоб кунед!", "error");
+                return;
+            }
+
+            const todayStr = getLocalTodayStr();
+            if (date < todayStr) {
+                showModal("Хатои сана", "Ба санаҳои гузашта бақайдгирӣ мумкин нест!", "error");
+                return;
+            }
+
+            if (foundDoc && foundDoc.absentDates && foundDoc.absentDates.includes(date)) {
+                showModal("Духтур дар кор нест", `Ин духтур дар санаи ${date} ба кор намеояд ва банд карда намешавад!`, "error");
+                return;
+            }
+
+            const bookings = getBookings();
+            const isBusy = bookings.some(b => b.doctor === doctor && b.date === date && b.time === time);
+
+            if (isBusy) {
+                showModal("Бандии вақт", "Ин духтур дар ин сана ва соат аллакай банд аст! Лутфан вақти дигар интихоб кунед.", "error");
+                renderTimeSlots();
+                return;
+            }
+
+            lastBookingTimestamp = nowTs;
+            const uniqueId = generateUniqueTicketId(bookings);
+
+            const newBooking = {
+                id: uniqueId,
+                name: name,
+                contact: contact,
+                doctor: doctor,
+                date: date,
+                time: time,
+                createdAt: new Date().toISOString()
+            };
+
+            bookings.push(newBooking);
+            saveBookings(bookings);
+            currentActiveBooking = newBooking;
+
+            await sendNotificationToTelegramBotSilent(newBooking);
+
+            document.getElementById('bookingForm').classList.add('hidden');
+            document.getElementById('ticketBox').classList.remove('hidden');
+
+            document.getElementById('tId').innerText = uniqueId;
+            document.getElementById('tName').innerText = name;
+            document.getElementById('tContact').innerText = contact;
+            document.getElementById('tDoctor').innerText = doctor;
+            document.getElementById('tDateTime').innerText = `${date} / ${time}`;
+        }
+
+        function copyTicketId() {
+            const idText = document.getElementById('tId').innerText.trim();
+            if (!idText) return;
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = idText;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                showModal("Нусхабардорӣ шуд", `Рақами чиптаи ${idText} ба хотира нусхабардорӣ шуд.`, "success");
+            } catch (err) {
+                showModal("Маълумот", `Рақами чипта: ${idText}`, "success");
+            }
+        }
+
+        function resetForm() {
+            document.getElementById('userName').value = '';
+            document.getElementById('userContact').value = '';
+            const today = getLocalTodayStr();
+            const dateInput = document.getElementById('bookDate');
+            dateInput.value = today;
+            dateInput.min = today;
+            selectedTimeSlot = null;
+            document.getElementById('bookTime').value = '';
+            renderTimeSlots();
+            document.getElementById('bookingForm').classList.remove('hidden');
+            document.getElementById('ticketBox').classList.add('hidden');
+            currentActiveBooking = null;
+        }
+
+        function cancelBookingPrompt() {
+            if (!currentActiveBooking) return;
+            const targetId = currentActiveBooking.id;
+            showModal(
+                "Тасдиқи бекоркунӣ",
+                `Боварӣ доред, ки чиптаи ${targetId} бекор карда шавад?`,
+                "error",
+                () => removeBookingById(targetId)
+            );
+        }
+
+        function cancelBySpecificId(ticketId) {
+            const normalizedId = String(ticketId || '').trim().toUpperCase();
+            if (!normalizedId) return;
+            const bookings = getBookings();
+            const exists = bookings.some(b => String(b.id).toUpperCase() === normalizedId);
+            if (!exists) {
+                showModal("Ёфт нашуд", "Бо ин рақами чипта ягон сабти қабул ёфт нашуд!", "error");
+                return;
+            }
+            showModal(
+                "Тасдиқи бекоркунӣ",
+                `Боварӣ доред, ки қабули бо рақами ${normalizedId} бекор карда шавад?`,
+                "error",
+                () => removeBookingById(normalizedId)
+            );
+        }
+
+        function cancelById() {
+            const inputId = document.getElementById('cancelInputId').value.trim().toUpperCase();
+            if (!inputId) {
+                showModal("Хатогӣ", "Лутфан рақами чиптаро ворид кунед!", "error");
+                return;
+            }
+            const bookings = getBookings();
+            const exists = bookings.some(b => String(b.id).toUpperCase() === inputId);
+            if (!exists) {
+                showModal("Ёфт нашуд", "Бо ин рақами чипта ягон сабти қабул ёфт нашуд!", "error");
+                return;
+            }
+            showModal(
+                "Тасдиқи бекоркунӣ",
+                `Боварӣ доред, ки қабули бо рақами ${inputId} бекор карда шавад?`,
+                "error",
+                () => {
+                    removeBookingById(inputId);
+                    document.getElementById('cancelInputId').value = '';
+                }
+            );
+        }
+
+        function removeBookingById(id) {
+            const normalizedId = String(id).toUpperCase();
+            let bookings = getBookings();
+            bookings = bookings.filter(b => String(b.id).toUpperCase() !== normalizedId);
+            saveBookings(bookings);
+            showModal("Бекор шуд", `Қабули бо рақами ${normalizedId} бомуваффақият бекор карда шуд.`, "success");
+            if (currentActiveBooking && String(currentActiveBooking.id).toUpperCase() === normalizedId) {
+                resetForm();
+            }
+        }
+
+        /**
+         * Sends booking details silently to Telegram Bot API without interrupting the booking flow.
+         */
+        async function sendNotificationToTelegramBotSilent(booking) {
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 7000);
+            try {
+                await fetch('/api/notify', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    signal: controller.signal,
+                    body: JSON.stringify({
+                        id: booking.id,
+                        name: booking.name,
+                        contact: booking.contact,
+                        doctor: booking.doctor,
+                        date: booking.date,
+                        time: booking.time
+                    })
+                });
+            } catch (err) {
+                console.error("Telegram notification error:", err);
+            } finally {
+                clearTimeout(timeoutId);
+            }
+        }
+
+        async function testBotConnection() {
+            if (!isAdminAuthenticated || !adminToken) return;
+            try {
+                const response = await fetch('/api/bot-test', {
+                    method: 'POST',
+                    headers: { 'Authorization': 'Bearer ' + adminToken }
+                });
+                const data = await response.json();
+                if (response.ok && data.ok) {
+                    showModal("Пайвасти бомуваффақият!", `Бот фаъол аст ва ба систем пайваст аст!\nНоми бот: @${data.username}`, "success");
+                } else {
+                    showModal("Хатогӣ", "Пайвастшавӣ ба Telegram API муяссар нашуд. Railway Variables-ро санҷед.", "error");
+                }
+            } catch (err) {
+                showModal("Хатогии шабака", "Лутфан пайвасти интернети худро санҷед.", "error");
+            }
+        }
+
+        function showModal(title, text, type, onConfirm = null) {
+            const modal = document.getElementById('customModal');
+            const icon = document.getElementById('modalIcon');
+            const confirmBtn = document.getElementById('modalConfirmBtn');
+            document.getElementById('modalTitle').innerText = title;
+            document.getElementById('modalText').innerText = text;
+
+            if (typeof onConfirm === 'function') {
+                pendingConfirmCallback = onConfirm;
+                confirmBtn.classList.remove('hidden');
+            } else {
+                pendingConfirmCallback = null;
+                confirmBtn.classList.add('hidden');
+            }
+
+            if (type === 'error') {
+                icon.className = "w-12 h-12 rounded-2xl mx-auto flex items-center justify-center mb-3 text-lg bg-red-50 text-red-600 dark:bg-red-950 dark:text-red-400";
+                icon.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i>';
+            } else {
+                icon.className = "w-12 h-12 rounded-2xl mx-auto flex items-center justify-center mb-3 text-lg bg-emerald-50 text-emerald-600 dark:bg-emerald-950 dark:text-emerald-400";
+                icon.innerHTML = '<i class="fa-solid fa-circle-check"></i>';
+            }
+            modal.classList.remove('hidden');
+        }
+
+        function closeModal() {
+            pendingConfirmCallback = null;
+            document.getElementById('modalConfirmBtn').classList.add('hidden');
+            document.getElementById('customModal').classList.add('hidden');
+        }
+
+        /**
+         * Verifies admin password with temporary lockout after repeated wrong attempts.
+         */
+        async function verifyAdmin() {
+            const now = Date.now();
+            const errorSpan = document.getElementById('adminLoginError');
+
+            if (now < adminLockUntil) {
+                const secLeft = Math.ceil((adminLockUntil - now) / 1000);
+                errorSpan.innerText = `Кӯшишҳои зиёд! Пас аз ${secLeft} сония дубора кӯшиш кунед.`;
+                return;
+            }
+
+            const pass = document.getElementById('adminPasswordInput').value;
+            if (!pass) return;
+
+            let ok = false;
+            let token = "";
+            let locked = false;
+            try {
+                const res = await fetch('/api/admin-login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ password: pass })
+                });
+                locked = res.status === 429;
+                if (res.ok) {
+                    const data = await res.json();
+                    ok = !!data.token;
+                    token = data.token || "";
+                }
+            } catch (err) {
+                errorSpan.innerText = "Хатогии шабака. Пайвасти интернетро санҷед.";
+                return;
+            }
+
+            if (ok) {
+                isAdminAuthenticated = true;
+                adminToken = token;
+                failedAdminAttempts = 0;
+                adminLockUntil = 0;
+                document.getElementById('adminLoginBox').classList.add('hidden');
+                document.getElementById('adminPanelContent').classList.remove('hidden');
+                errorSpan.innerText = "";
+                document.getElementById('adminPasswordInput').value = "";
+                loadAdminTables();
+            } else if (locked) {
+                adminLockUntil = Date.now() + 30000;
+                errorSpan.innerText = "Кӯшишҳои зиёд! 30 сония баста шуд.";
+            } else {
+                failedAdminAttempts++;
+                if (failedAdminAttempts >= 5) {
+                    adminLockUntil = Date.now() + 30000;
+                    failedAdminAttempts = 0;
+                    errorSpan.innerText = "5 маротиба парол нодуруст ворид шуд. 30 сония баста шуд.";
+                } else {
+                    errorSpan.innerText = "Парол нодуруст аст! Танҳо роҳбар ҳуқуқи даромад дорад.";
+                }
+            }
+        }
+
+        function logoutAdmin() {
+            closeAdminAccess();
+        }
+
+        function loadAdminTables() {
+            if (!isAdminAuthenticated) return;
+            loadAdminBookingsTable();
+            loadAdminDoctorsTable();
+            updateAdminDashboardStats();
+
+        }
+
+        function loadAdminBookingsTable() {
+            if (!isAdminAuthenticated) return;
+            const bookings = getBookings();
+            const search = (document.getElementById('adminBookingSearch')?.value || "").trim().toLowerCase();
+            const tbody = document.getElementById('adminTableBody');
+            tbody.innerHTML = "";
+
+            const filtered = bookings.filter(b =>
+                String(b.id).toLowerCase().includes(search) ||
+                String(b.name).toLowerCase().includes(search) ||
+                String(b.contact).toLowerCase().includes(search) ||
+                String(b.doctor).toLowerCase().includes(search) ||
+                String(b.date).toLowerCase().includes(search)
+            );
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-slate-400 font-medium">Ҳоло ягон сабт дар база мавҷуд нест.</td></tr>`;
+                return;
+            }
+
+            filtered.forEach(b => {
+                const realIndex = bookings.findIndex(item => item.id === b.id);
+                tbody.innerHTML += `
+                    <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/50 transition-all">
+                        <td class="p-3.5 font-mono font-bold text-blue-600 dark:text-blue-400">${escapeHTML(b.id)}</td>
+                        <td class="p-3.5 font-bold text-slate-800 dark:text-slate-200">${escapeHTML(b.name)}</td>
+                        <td class="p-3.5 text-slate-600 dark:text-slate-300">${escapeHTML(b.contact)}</td>
+                        <td class="p-3.5 text-slate-600 dark:text-slate-300">${escapeHTML(b.doctor)}</td>
+                        <td class="p-3.5 text-slate-600 dark:text-slate-300">${escapeHTML(b.date)} / ${escapeHTML(b.time)}</td>
+                        <td class="p-3.5 text-right">
+                            <button type="button" onclick="adminDeleteBooking(${realIndex})" class="bg-red-50 dark:bg-red-950/50 hover:bg-red-100 text-red-600 px-3 py-1.5 rounded-xl font-bold transition-all shadow-sm">Нест кардан</button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function adminDeleteBooking(index) {
+            if (!isAdminAuthenticated || index < 0) return;
+            const bookings = getBookings();
+            const target = bookings[index];
+            if (!target) return;
+            showModal(
+                "Тасдиқи несткунӣ",
+                `Боварӣ доред, ки қабули ${target.id} (${target.name}) нест карда шавад?`,
+                "error",
+                () => {
+                    const updated = getBookings().filter(item => item.id !== target.id);
+                    saveBookings(updated);
+                }
+            );
+        }
+
+        /**
+         * Exports bookings to a UTF-8 CSV file with BOM for proper Cyrillic support in Excel.
+         */
+        function exportBookingsCSV() {
+            if (!isAdminAuthenticated) return;
+            const bookings = getBookings();
+            if (bookings.length === 0) {
+                showModal("Холӣ аст", "Барои содир кардан ҳоло ягон сабт вуҷуд надорад.", "error");
+                return;
+            }
+            try {
+                const headers = ["Рақами чипта", "Ному насаб", "Контакт", "Духтур", "Сана", "Соат"];
+                const rows = bookings.map(b => [b.id, b.name, b.contact, b.doctor, b.date, b.time]);
+                const csvContent = "\uFEFF" + [headers, ...rows]
+                    .map(row => row.map(cell => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(","))
+                    .join("\n");
+
+                const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = `medcare_bookings_${getLocalTodayStr()}.csv`;
+                a.click();
+                URL.revokeObjectURL(url);
+            } catch (err) {
+                showModal("Хатогӣ", "Ҳангоми содироти файл хатогӣ рух дод.", "error");
+            }
+        }
+
+        function loadAdminDoctorsTable() {
+            if (!isAdminAuthenticated) return;
+            const doctors = getDoctors();
+            const tbody = document.getElementById('adminDoctorsTableBody');
+            tbody.innerHTML = "";
+            const today = getLocalTodayStr();
+
+            doctors.forEach((doc, index) => {
+                const isAbsentToday = doc.absentDates && doc.absentDates.includes(today);
+                const statusText = isAbsentToday ? '<span class="text-red-500 font-bold">Имрӯз намеояд</span>' : '<span class="text-emerald-500 font-bold">Дар кор аст</span>';
+                const toggleBtnText = isAbsentToday ? 'Дар кор кардан' : 'Имрӯз ба кор наомад';
+                const toggleBtnClass = isAbsentToday ? 'bg-emerald-50 text-emerald-600 hover:bg-emerald-100' : 'bg-amber-50 text-amber-600 hover:bg-amber-100';
+                const slotSummary = (doc.slots || defaultTimeSlots).join(', ');
+
+                tbody.innerHTML += `
+                    <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/50 transition-all">
+                        <td class="p-3 flex items-center space-x-2">
+                            <img src="${escapeHTML(doc.img)}" class="w-8 h-8 rounded-lg object-cover" onerror="this.src='${DEFAULT_FALLBACK_IMG}'">
+                            <div>
+                                <strong class="text-slate-800 dark:text-slate-200">${escapeHTML(doc.name)}</strong>
+                                <div class="text-[10px] text-slate-400">${escapeHTML(doc.exp)} • <i class="fa-solid fa-star text-amber-400"></i>${escapeHTML(doc.rating)}</div>
+                            </div>
+                        </td>
+                        <td class="p-3 text-slate-600 dark:text-slate-300 font-semibold">
+                            <div>${escapeHTML(doc.spec)}</div>
+                            <div class="text-[10px] font-mono text-slate-400 mt-0.5">${escapeHTML(slotSummary)}</div>
+                        </td>
+                        <td class="p-3">${statusText}</td>
+                        <td class="p-3 text-right space-x-1">
+                            <button type="button" onclick="toggleDoctorAbsentToday(${index})" class="${toggleBtnClass} px-2.5 py-1.5 rounded-xl font-bold transition-all text-[11px] shadow-sm">${toggleBtnText}</button>
+                            <button type="button" onclick="openDoctorModalForEdit(${index})" class="bg-blue-50 dark:bg-blue-950/50 hover:bg-blue-100 text-blue-600 px-2.5 py-1.5 rounded-xl font-bold transition-all text-[11px] shadow-sm">Таҳрир</button>
+                            <button type="button" onclick="deleteDoctor(${index})" class="bg-red-50 dark:bg-red-950/50 hover:bg-red-100 text-red-600 px-2.5 py-1.5 rounded-xl font-bold transition-all text-[11px] shadow-sm">Нобуд</button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function toggleDoctorAbsentToday(index) {
+            if (!isAdminAuthenticated) return;
+            const doctors = getDoctors();
+            if (!doctors[index]) return;
+            const today = getLocalTodayStr();
+            if (!Array.isArray(doctors[index].absentDates)) {
+                doctors[index].absentDates = [];
+            }
+            const pos = doctors[index].absentDates.indexOf(today);
+            if (pos > -1) {
+                doctors[index].absentDates.splice(pos, 1);
+            } else {
+                doctors[index].absentDates.push(today);
+            }
+            saveDoctors(doctors);
+        }
+
+        function openDoctorModalForAdd() {
+            if (!isAdminAuthenticated) return;
+            document.getElementById('docModalTitle').innerText = "Илова кардани духтури нав";
+            document.getElementById('editDocIndex').value = "-1";
+            document.getElementById('modalDocName').value = "";
+            document.getElementById('modalDocSpec').value = "";
+            document.getElementById('modalDocExp').value = "";
+            document.getElementById('modalDocRating').value = "4.9";
+            document.getElementById('modalDocSlots').value = defaultTimeSlots.join(", ");
+            document.getElementById('modalDocAbsentDates').value = "";
+            document.getElementById('modalDocImg').value = "";
+            document.getElementById('doctorEditModal').classList.remove('hidden');
+        }
+
+        function openDoctorModalForEdit(index) {
+            if (!isAdminAuthenticated) return;
+            const doctors = getDoctors();
+            const doc = doctors[index];
+            if (!doc) return;
+            document.getElementById('docModalTitle').innerText = "Таҳрири маълумоти духтур";
+            document.getElementById('editDocIndex').value = index;
+            document.getElementById('modalDocName').value = doc.name;
+            document.getElementById('modalDocSpec').value = doc.spec;
+            document.getElementById('modalDocExp').value = doc.exp;
+            document.getElementById('modalDocRating').value = doc.rating;
+            document.getElementById('modalDocSlots').value = (doc.slots || defaultTimeSlots).join(", ");
+            document.getElementById('modalDocAbsentDates').value = (doc.absentDates || []).join(", ");
+            document.getElementById('modalDocImg').value = doc.img;
+            document.getElementById('doctorEditModal').classList.remove('hidden');
+        }
+
+        function closeDoctorModal() {
+            document.getElementById('doctorEditModal').classList.add('hidden');
+        }
+
+        function saveDoctorFromModal() {
+            if (!isAdminAuthenticated) return;
+            const index = parseInt(document.getElementById('editDocIndex').value, 10);
+            const name = document.getElementById('modalDocName').value.trim().replace(/\s+/g, ' ');
+            const spec = document.getElementById('modalDocSpec').value.trim().replace(/\s+/g, ' ');
+            const exp = document.getElementById('modalDocExp').value.trim().replace(/\s+/g, ' ');
+            const rating = document.getElementById('modalDocRating').value.trim();
+            const slots = parseTimeSlotsInput(document.getElementById('modalDocSlots').value);
+            const absentDates = parseAbsentDatesInput(document.getElementById('modalDocAbsentDates').value);
+            const img = sanitizeImageUrl(document.getElementById('modalDocImg').value);
+
+            if (!name || !spec) {
+                showModal("Хатогӣ", "Лутфан ном ва ихтисоси духтурро ворид кунед!", "error");
+                return;
+            }
+
+            const doctors = getDoctors();
+            if (index === -1) {
+                doctors.push({ name, spec, exp: exp || "5 сола таҷриба", rating: rating || "4.9", img, slots, absentDates });
+            } else if (doctors[index]) {
+                doctors[index].name = name;
+                doctors[index].spec = spec;
+                doctors[index].exp = exp || "5 сола таҷриба";
+                doctors[index].rating = rating || "4.9";
+                doctors[index].img = img;
+                doctors[index].slots = slots;
+                doctors[index].absentDates = absentDates;
+            }
+
+            saveDoctors(doctors);
+            closeDoctorModal();
+            showModal("Муваффақият", "Маълумоти духтур бомуваффақият сабт шуд!", "success");
+        }
+
+        function deleteDoctor(index) {
+            if (!isAdminAuthenticated) return;
+            const doctors = getDoctors();
+            const target = doctors[index];
+            if (!target) return;
+            showModal(
+                "Тасдиқи хориҷкунӣ",
+                `Боварӣ доред, ки ${target.name} аз рӯйхат хориҷ карда шавад?`,
+                "error",
+                () => {
+                    const updated = getDoctors().filter(d => !(d.name === target.name && d.spec === target.spec));
+                    saveDoctors(updated);
+                    showModal("Нест карда шуд", "Духтур аз рӯйхат хориҷ карда шуд.", "success");
+                }
+            );
+        }
+
+        /* =========================================================================
+         * AI YORDAMCHI (TAJIK-FIRST MULTILINGUAL VOICE + TEXT + GEMINI API)
+         * ========================================================================= */
+
+        /**
+         * Initializes AI Assistant greeting in Tajik and sets up Web Speech recognition.
+         */
+        function initAiAssistant() {
+            const container = document.getElementById('aiMessagesContainer');
+            if (!container || container.children.length > 0) return;
+
+            aiActiveLang = 'tg';
+            aiDraftBooking.lang = 'tg';
+            updateAiStatusSubtext();
+
+            appendAiMessage(
+                "assistant",
+                "Салом! Ман AI Ёрдамчии MedCare Tjk ҳастам. Метавонед бо забони тоҷикӣ нависед ё бо микрофон гап занед. Масалан, агар «Дандонам дард мекунад» гӯед, ба духтури стоматолог тавсия медиҳам; вақт ва санаро гӯед, навбатро ба таври худкор банд мекунам."
+            );
+
+            const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (SpeechRec) {
+                try {
+                    aiRecognition = new SpeechRec();
+                    aiRecognition.continuous = false;
+                    aiRecognition.interimResults = false;
+                    aiRecognition.lang = getLocaleForLang(aiActiveLang);
+
+                    aiRecognition.onstart = () => {
+                        aiIsListening = true;
+                        updateMicUi(true);
+                    };
+
+                    aiRecognition.onresult = (event) => {
+                        const transcript = event?.results?.[0]?.[0]?.transcript || "";
+                        if (transcript.trim()) {
+                            document.getElementById('aiChatInput').value = transcript;
+                            handleAiUserSend();
+                        }
+                    };
+
+                    aiRecognition.onerror = () => {
+                        aiIsListening = false;
+                        updateMicUi(false);
+                    };
+
+                    aiRecognition.onend = () => {
+                        aiIsListening = false;
+                        updateMicUi(false);
+                    };
+                } catch (err) {
+                    aiRecognition = null;
+                }
+            }
+        }
+
+        /**
+         * Maps language codes to BCP-47 speech locales.
+         */
+        function getLocaleForLang(langCode) {
+            const map = {
+                tg: 'tg-TJ',
+                uz: 'uz-UZ',
+                ru: 'ru-RU',
+                en: 'en-US',
+                tr: 'tr-TR',
+                ar: 'ar-SA'
+            };
+            return map[langCode] || 'tg-TJ';
+        }
+
+        function getLangDisplayName(langCode) {
+            const names = {
+                tg: 'Тоҷикӣ',
+                uz: 'Ӯзбекӣ',
+                ru: 'Русӣ',
+                en: 'Англисӣ',
+                tr: 'Туркӣ',
+                ar: 'Арабӣ'
+            };
+            return names[langCode] || 'Тоҷикӣ';
+        }
+
+        function updateAiStatusSubtext() {
+            const sub = document.getElementById('aiStatusSubtext');
+            if (!sub) return;
+            sub.innerText = aiIsListening
+                ? `Гӯш карда истодаам (${getLangDisplayName(aiActiveLang)})...`
+                : `Овозӣ ва хаттӣ • Забони ҷорӣ: ${getLangDisplayName(aiActiveLang)}`;
+        }
+
+        function toggleAiAssistant() {
+            const panel = document.getElementById('aiChatPanel');
+            panel.classList.toggle('hidden');
+            if (!panel.classList.contains('hidden')) {
+                setTimeout(() => document.getElementById('aiChatInput')?.focus(), 50);
+            }
+        }
+
+        function toggleAiVoiceOutput() {
+            aiSpeechEnabled = !aiSpeechEnabled;
+            const icon = document.getElementById('aiVoiceIcon');
+            const label = document.getElementById('aiVoiceLabel');
+            if (aiSpeechEnabled) {
+                icon.className = "fa-solid fa-volume-high";
+                label.innerText = "Овоз: Фаъол";
+            } else {
+                icon.className = "fa-solid fa-volume-xmark";
+                label.innerText = "Овоз: Хомӯш";
+                try {
+                    window.speechSynthesis?.cancel();
+                } catch (err) {}
+            }
+        }
+
+        function toggleAiVoiceInput() {
+            if (!aiRecognition) {
+                appendAiMessage(
+                    "assistant",
+                    "Дар ин браузер шинохти овозӣ дастгирӣ намешавад. Лутфан матн нависед."
+                );
+                return;
+            }
+            if (aiIsListening) {
+                try { aiRecognition.stop(); } catch (err) {}
+                aiIsListening = false;
+                updateMicUi(false);
+                return;
+            }
+            try {
+                aiRecognition.lang = getLocaleForLang(aiActiveLang);
+                aiRecognition.start();
+            } catch (err) {
+                aiIsListening = false;
+                updateMicUi(false);
+            }
+        }
+
+        function updateMicUi(listening) {
+            const btn = document.getElementById('aiMicBtn');
+            const icon = document.getElementById('aiMicIcon');
+            if (!btn || !icon) return;
+
+            if (listening) {
+                btn.className = "w-10 h-10 rounded-2xl bg-red-600 text-white flex items-center justify-center shrink-0 animate-pulse shadow-md shadow-red-500/30";
+                icon.className = "fa-solid fa-microphone-lines text-sm";
+            } else {
+                btn.className = "w-10 h-10 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 flex items-center justify-center shrink-0 transition-all";
+                icon.className = "fa-solid fa-microphone text-sm";
+            }
+            updateAiStatusSubtext();
+        }
+
+        /**
+         * Speaks AI text aloud in the active language with safe fallback voices.
+         */
+        function speakAiResponse(text, langCode = 'tg') {
+            if (!aiSpeechEnabled || !('speechSynthesis' in window)) return;
+            try {
+                window.speechSynthesis.cancel();
+                const cleanText = String(text || '').replace(/[*_#`]/g, '').trim();
+                if (!cleanText) return;
+
+                const targetLocale = getLocaleForLang(langCode);
+                const utterance = new SpeechSynthesisUtterance(cleanText);
+                utterance.lang = targetLocale;
+                utterance.rate = 1.0;
+
+                const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+                if (Array.isArray(voices) && voices.length > 0) {
+                    const langPrefix = targetLocale.split('-')[0].toLowerCase();
+                    let chosen = voices.find(v => String(v.lang || '').toLowerCase() === targetLocale.toLowerCase())
+                        || voices.find(v => String(v.lang || '').toLowerCase().startsWith(langPrefix + '-'));
+
+                    // Safe fallback if browser lacks native tg-TJ or uz-UZ TTS voice
+                    if (!chosen && (langCode === 'tg' || langCode === 'uz')) {
+                        chosen = voices.find(v => String(v.lang || '').toLowerCase().startsWith('ru-'))
+                            || voices.find(v => String(v.lang || '').toLowerCase().startsWith('en-'));
+                    }
+                    if (chosen) {
+                        utterance.voice = chosen;
+                    }
+                }
+
+                window.speechSynthesis.speak(utterance);
+            } catch (err) {
+                // Ignore speech synthesis errors on restricted devices
+            }
+        }
+
+        function sendQuickAiPrompt(text) {
+            const input = document.getElementById('aiChatInput');
+            if (!input) return;
+            input.value = text;
+            handleAiUserSend();
+        }
+
+        function appendAiMessage(role, text) {
+            const container = document.getElementById('aiMessagesContainer');
+            if (!container) return;
+
+            const wrapper = document.createElement('div');
+            if (role === 'user') {
+                wrapper.className = "flex justify-end";
+                wrapper.innerHTML = `
+                    <div class="max-w-[84%] bg-blue-600 text-white px-3.5 py-2.5 rounded-2xl rounded-br-md shadow-sm leading-relaxed">
+                        ${escapeHTML(text)}
+                    </div>
+                `;
+            } else {
+                wrapper.className = "flex justify-start gap-2";
+                wrapper.innerHTML = `
+                    <div class="w-7 h-7 rounded-xl bg-blue-100 dark:bg-blue-950 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0 mt-0.5">
+                        <i class="fa-solid fa-robot text-xs"></i>
+                    </div>
+                    <div class="max-w-[85%] bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 border border-slate-200/80 dark:border-slate-700 px-3.5 py-2.5 rounded-2xl rounded-bl-md shadow-sm leading-relaxed whitespace-pre-line">
+                        ${escapeHTML(text)}
+                    </div>
+                `;
+            }
+            container.appendChild(wrapper);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        /**
+         * Appends interactive Yes/No action buttons inside the AI chat for doctor absence rescheduling.
+         */
+        function appendAiYesNoButtons(yesLabel = "Ҳа", noLabel = "Не") {
+            const container = document.getElementById('aiMessagesContainer');
+            if (!container) return;
+
+            container.querySelectorAll('.ai-yesno-row').forEach(el => el.remove());
+
+            const row = document.createElement('div');
+            row.className = "ai-yesno-row flex items-center gap-2 pl-9 pt-1";
+
+            const yesBtn = document.createElement('button');
+            yesBtn.type = "button";
+            yesBtn.className = "px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition-all";
+            yesBtn.innerText = yesLabel;
+            yesBtn.onclick = () => resolveAiAbsenceDecision(true, yesLabel);
+
+            const noBtn = document.createElement('button');
+            noBtn.type = "button";
+            noBtn.className = "px-3.5 py-1.5 rounded-xl bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-100 text-xs font-bold transition-all";
+            noBtn.innerText = noLabel;
+            noBtn.onclick = () => resolveAiAbsenceDecision(false, noLabel);
+
+            row.appendChild(yesBtn);
+            row.appendChild(noBtn);
+            container.appendChild(row);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        /**
+         * Parses affirmative or negative responses in multiple languages.
+         */
+        function parseYesNoChoice(rawText) {
+            const t = String(rawText || '').trim().toLowerCase();
+            if (!t) return null;
+            if (/^(ҳа|ха|да|ага|yes|yeah|yep|ha|xo'p|xop|mayli|evet|نعم)$/i.test(t) ||
+                /\b(ҳа|да|согласен|кучиред|кӯчиред|мувофиқ|yes|sure|ok|okay|evet)\b/i.test(t)) {
+                return 'yes';
+            }
+            if (/^(не|нет|неа|ёқ|yoq|yo'q|no|nope|hayır|لا)$/i.test(t) ||
+                /\b(не|нет|не надо|накӯнед|накунед|no|don't|do not|hayır)\b/i.test(t)) {
+                return 'no';
+            }
+            return null;
+        }
+
+        /**
+         * Finds the nearest working day (starting from requested date or tomorrow) and first free slot for the doctor.
+         */
+        function findNextAvailableDoctorSlot(doctorFullLabel, startFromDateStr, preferredTime = null) {
+            const docObj = getDoctorForOption(doctorFullLabel);
+            if (!docObj) return null;
+
+            const slots = Array.isArray(docObj.slots) && docObj.slots.length > 0 ? docObj.slots : defaultTimeSlots;
+            const absentDates = Array.isArray(docObj.absentDates) ? docObj.absentDates : [];
+            const bookings = getBookings();
+            const todayStr = getLocalTodayStr();
+
+            const baseDate = startFromDateStr && startFromDateStr >= todayStr ? startFromDateStr : todayStr;
+            const [by, bm, bd] = baseDate.split('-').map(Number);
+            const cursor = new Date(by, (bm || 1) - 1, bd || 1);
+
+            for (let dayOffset = 0; dayOffset <= 30; dayOffset++) {
+                const candidate = new Date(cursor.getFullYear(), cursor.getMonth(), cursor.getDate() + dayOffset);
+                const y = candidate.getFullYear();
+                const m = String(candidate.getMonth() + 1).padStart(2, '0');
+                const d = String(candidate.getDate()).padStart(2, '0');
+                const dateStr = `${y}-${m}-${d}`;
+
+                if (dateStr < todayStr) continue;
+                if (absentDates.includes(dateStr)) continue;
+
+                const freeSlots = slots.filter(
+                    s => !bookings.some(b => b.doctor === doctorFullLabel && b.date === dateStr && b.time === s)
+                );
+
+                if (freeSlots.length > 0) {
+                    const chosenTime = preferredTime && freeSlots.includes(preferredTime) ? preferredTime : freeSlots[0];
+                    return { date: dateStr, time: chosenTime };
+                }
+            }
+
+            return null;
+        }
+
+        /**
+         * Finalizes and persists a confirmed booking, updates ticket UI, and notifies Telegram bot.
+         */
+        async function finalizeConfirmedAiBooking(doctorFull, dateStr, timeStr, patientName, patientPhone, existingTicketIdToReplace = null) {
+            let bookings = getBookings();
+            if (existingTicketIdToReplace) {
+                bookings = bookings.filter(b => String(b.id).toUpperCase() !== String(existingTicketIdToReplace).toUpperCase());
+            }
+
+            const uniqueId = generateUniqueTicketId(bookings);
+            const createdBooking = {
+                id: uniqueId,
+                name: patientName,
+                contact: patientPhone,
+                doctor: doctorFull,
+                date: dateStr,
+                time: timeStr,
+                createdAt: new Date().toISOString()
+            };
+
+            bookings.push(createdBooking);
+            saveBookings(bookings);
+            currentActiveBooking = createdBooking;
+
+            switchTab('client');
+            document.getElementById('userName').value = patientName;
+            document.getElementById('userContact').value = patientPhone;
+            document.getElementById('doctorSelect').value = doctorFull;
+            document.getElementById('bookDate').value = dateStr;
+            renderTimeSlots();
+            document.getElementById('bookTime').value = timeStr;
+
+            document.getElementById('bookingForm').classList.add('hidden');
+            document.getElementById('ticketBox').classList.remove('hidden');
+            document.getElementById('tId').innerText = uniqueId;
+            document.getElementById('tName').innerText = patientName;
+            document.getElementById('tContact').innerText = patientPhone;
+            document.getElementById('tDoctor').innerText = doctorFull;
+            document.getElementById('tDateTime').innerText = `${dateStr} / ${timeStr}`;
+
+            await sendNotificationToTelegramBotSilent(createdBooking);
+
+            aiDraftBooking = {
+                specKeyword: null,
+                doctorFull: null,
+                date: null,
+                time: null,
+                name: null,
+                contact: null,
+                lang: aiActiveLang
+            };
+
+            return uniqueId;
+        }
+
+        /**
+         * Handles user confirmation ('Ҳа' / 'Не') when a doctor is absent on the requested date.
+         */
+        async function resolveAiAbsenceDecision(agreed, spokenOrClickedLabel = "") {
+            if (!aiPendingAbsenceReschedule) return;
+            const pending = aiPendingAbsenceReschedule;
+            aiPendingAbsenceReschedule = null;
+
+            document.querySelectorAll('#aiMessagesContainer .ai-yesno-row').forEach(el => el.remove());
+
+            if (spokenOrClickedLabel) {
+                appendAiMessage("user", spokenOrClickedLabel);
+            }
+
+            const lang = pending.lang || aiActiveLang || 'tg';
+            aiActiveLang = lang;
+            updateAiStatusSubtext();
+
+            if (!agreed) {
+                const declineText = {
+                    tg: `Фаҳмо, навбати шумо барои ${pending.doctorFull} дар санаи ${pending.absentDate} кӯчида нашуд ва банд карда нашуд.`,
+                    uz: `Tushunarli, ${pending.doctorFull} uchun ${pending.absentDate} sanadagi navbat ko'chirilmadi va band qilinmadi.`,
+                    ru: `Понятно, запись к ${pending.doctorFull} на ${pending.absentDate} не перенесена и не оформлена.`,
+                    en: `Understood, your appointment with ${pending.doctorFull} on ${pending.absentDate} was not moved or booked.`
+                }[lang] || `Фаҳмо, навбати шумо барои ${pending.doctorFull} дар санаи ${pending.absentDate} кӯчида нашуд ва банд карда нашуд.`;
+
+                appendAiMessage("assistant", declineText);
+                speakAiResponse(declineText, lang);
+                return;
+            }
+
+            const nextSlot = findNextAvailableDoctorSlot(pending.doctorFull, getOffsetDateStr(1), pending.preferredTime);
+            if (!nextSlot) {
+                const noSlotText = {
+                    tg: `Бубахшед, барои ${pending.doctorFull} дар рӯзҳои наздик вақти озод ёфт нашуд.`,
+                    uz: `Kechirasiz, yaqin kunlarda ${pending.doctorFull} uchun bo'sh vaqt topilmadi.`,
+                    ru: `К сожалению, у врача ${pending.doctorFull} в ближайшие дни нет свободного времени.`,
+                    en: `Sorry, no free slot was found for ${pending.doctorFull} in the upcoming days.`
+                }[lang] || `Бубахшед, барои ${pending.doctorFull} дар рӯзҳои наздик вақти озод ёфт нашуд.`;
+
+                appendAiMessage("assistant", noSlotText);
+                speakAiResponse(noSlotText, lang);
+                return;
+            }
+
+            const ticketId = await finalizeConfirmedAiBooking(
+                pending.doctorFull,
+                nextSlot.date,
+                nextSlot.time,
+                pending.name,
+                pending.contact,
+                pending.existingTicketId || null
+            );
+
+            const movedText = buildLocalizedAiReply(lang, 'movedSuccess', {
+                docLabel: pending.doctorFull,
+                ticketId,
+                name: pending.name,
+                date: nextSlot.date,
+                time: nextSlot.time
+            });
+
+            appendAiMessage("assistant", movedText);
+            speakAiResponse(movedText, lang);
+        }
+
+        /**
+         * Escapes HTML special characters to prevent XSS injection.
+         */
+        function detectUserLanguage(rawText, currentLang = 'tg') {
+            const t = String(rawText || '').trim().toLowerCase();
+            if (!t) return currentLang;
+
+            // Pure numbers, times, dates, or phone numbers keep current language
+            if (/^[0-9:.\-\s+]+$/.test(t)) {
+                return currentLang;
+            }
+
+            // Tajik specific Cyrillic letters or Tajik keywords
+            if (/[ӣӯқҳҷғ]/i.test(t) || /\b(салом|данд|дандон|духтур|қабул|имрӯз|фардо|соат|бемор|банд|сабт|дилам|сарам|кӯдак)\b/i.test(t)) {
+                return 'tg';
+            }
+
+            // Uzbek Latin keywords / diacritics
+            if (/[oʻgʻ]/i.test(t) || /\b(salom|tish|og'riyapti|ogriyapti|stomatolog|shifokor|yozib|band|bugun|ertaga|soat|yurak|bosh|bola|rahmat)\b/i.test(t)) {
+                return 'uz';
+            }
+
+            // Russian Cyrillic words
+            if (/[а-яё]/i.test(t) && /\b(привет|здравствуйте|зуб|болит|врач|запиши|завтра|сегодня|сердце|голова|спасибо|время)\b/i.test(t)) {
+                return 'ru';
+            }
+            if (/[а-яё]/i.test(t)) {
+                return 'ru';
+            }
+
+            // Turkish specific words
+            if (/\b(merhaba|diş|ağrıyor|randevu|doktor|bugün|yarın|kalp|baş)\b/i.test(t)) {
+                return 'tr';
+            }
+
+            // Arabic script
+            if (/[\u0600-\u06FF]/.test(t)) {
+                return 'ar';
+            }
+
+            // Clear English words
+            if (/\b(hello|hi|tooth|hurts|pain|doctor|dentist|book|appointment|today|tomorrow|heart|head|please|thanks)\b/i.test(t)) {
+                return 'en';
+            }
+
+            return currentLang;
+        }
+
+        /**
+         * Maps symptoms or doctor specialties in multiple languages to clinic specialties.
+         */
+        function matchSpecialtyFromText(rawText) {
+            const t = String(rawText || '').toLowerCase();
+
+            if (/(дандон|tish|dandon|зуб|tooth|teeth|diş|stomatolog|стоматолог|dentist|кариес|милк|milt)/i.test(t)) {
+                return { specKey: 'стоматолог', label: 'Стоматолог' };
+            }
+            if (/(дил|yurak|сердц|heart|kalp|кардиолог|cardiologist|фишор|bosim|давление|pressure)/i.test(t)) {
+                return { specKey: 'кардиолог', label: 'Кардиолог' };
+            }
+            if (/(кӯдак|кудак|bola|farzand|ребенок|ребёнок|child|kid|педиатр|pediatrician|çocuk)/i.test(t)) {
+                return { specKey: 'педиатр', label: 'Педиатр' };
+            }
+            if (/(сар|асаб|bosh|голов|headache|migren|мигрень|nerv|невропатолог|neurologist|хоб)/i.test(t)) {
+                return { specKey: 'невропатолог', label: 'Невропатолог' };
+            }
+            if (/(таб|ҳарорат|харорат|шикам|шамол|istma|harorat|температур|fever|shamollash|простуд|cold|грипп|qorin|stomach|терапевт|therapist)/i.test(t)) {
+                return { specKey: 'терапевт', label: 'Терапевт' };
+            }
+            return null;
+        }
+
+        /**
+         * Extracts a time in HH:MM format from text and normalizes it to an available doctor slot if close.
+         */
+        function extractTimeFromText(rawText, candidateSlots = defaultTimeSlots) {
+            const t = String(rawText || '').toLowerCase();
+
+            const colonMatch = /\b([01]?\d|2[0-3])[:.]([0-5]\d)\b/.exec(t);
+            if (colonMatch) {
+                const hh = Number(colonMatch[1]);
+                const mm = Number(colonMatch[2]);
+                const formatted = `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+                if (candidateSlots.includes(formatted)) return formatted;
+                const targetMins = hh * 60 + mm;
+                for (const s of candidateSlots) {
+                    const [sh, sm] = s.split(':').map(Number);
+                    if (Math.abs((sh * 60 + sm) - targetMins) <= 30) {
+                        return s;
+                    }
+                }
+                return formatted;
+            }
+
+            const hourKeywordMatch = /(?:soat|соат|соати|в|at|saat)\s*([01]?\d|2[0-3])\b/.exec(t);
+            if (hourKeywordMatch) {
+                const hh = Number(hourKeywordMatch[1]);
+                const candidate = `${String(hh).padStart(2, '0')}:30`;
+                const candidateZero = `${String(hh).padStart(2, '0')}:00`;
+                if (candidateSlots.includes(candidate)) return candidate;
+                if (candidateSlots.includes(candidateZero)) return candidateZero;
+                const targetMins = hh * 60;
+                for (const s of candidateSlots) {
+                    const [sh, sm] = s.split(':').map(Number);
+                    if (Math.abs((sh * 60 + sm) - targetMins) <= 45) {
+                        return s;
+                    }
+                }
+                return candidate;
+            }
+
+            return null;
+        }
+
+        /**
+         * Extracts target date (YYYY-MM-DD) from explicit dates or relative day words in multiple languages.
+         */
+        function extractDateFromText(rawText) {
+            const t = String(rawText || '').toLowerCase();
+
+            const isoMatch = /\b(202\d-\d{2}-\d{2})\b/.exec(t);
+            if (isoMatch) return isoMatch[1];
+
+            if (/\b(фардо|ertaga|завтра|tomorrow|yarın)\b/i.test(t)) {
+                return getOffsetDateStr(1);
+            }
+            if (/\b(пагоҳ|пагох|indinga|индин|послезавтра|day after tomorrow)\b/i.test(t)) {
+                return getOffsetDateStr(2);
+            }
+            if (/\b(имрӯз|имруз|bugun|сегодня|today|bugün)\b/i.test(t)) {
+                return getLocalTodayStr();
+            }
+
+            return null;
+        }
+
+        /**
+         * Extracts a phone number if mentioned by the user.
+         */
+        function extractPhoneFromText(rawText) {
+            const match = /(\+?\d[\d\s\-()]{6,18}\d)/.exec(String(rawText || ''));
+            if (!match) return null;
+            const digits = normalizePhoneDigits(match[1]);
+            if (digits.length < 7) return null;
+            const cleaned = match[1].trim();
+            // Avoid treating HH:MM or YYYY-MM-DD as phone numbers
+            if (/^\d{1,2}:\d{2}$/.test(cleaned) || /^\d{4}-\d{2}-\d{2}$/.test(cleaned)) {
+                return null;
+            }
+            return cleaned;
+        }
+
+        /**
+         * Extracts a patient name if explicitly phrased.
+         */
+        function extractNameFromText(rawText) {
+            const patterns = [
+                /(?:номам|номем|ном)\s+([a-zA-ZА-Яа-яЁёӣӯқҳҷғ\s]{2,40}?)(?=\s+(?:телефон|рақам|соат|имрӯз|фардо|$))/i,
+                /(?:ismim|ismini|ism)\s+([a-zA-ZА-Яа-яЁёӣӯқҳҷғ\s]{2,40}?)(?=\s+(?:telefon|raqam|soat|bugun|ertaga|$))/i,
+                /(?:меня зовут|зовут)\s+([a-zA-ZА-Яа-яЁё\s]{2,40}?)(?=\s+(?:телефон|номер|в|завтра|сегодня|$))/i,
+                /(?:my name is|i am)\s+([a-zA-Z\s]{2,40}?)(?=\s+(?:phone|at|today|tomorrow|$))/i
+            ];
+            for (const p of patterns) {
+                const m = p.exec(String(rawText || ''));
+                if (m && m[1]) {
+                    return m[1].trim().replace(/\s+/g, ' ');
+                }
+            }
+            return null;
+        }
+
+        /**
+         * Lists which required booking fields (name, phone, doctor, date, time) are still missing.
+         */
+        function getMissingBookingFields(draft) {
+            const missing = [];
+            if (!draft.doctorFull) missing.push('doctor');
+            if (!draft.date) missing.push('date');
+            if (!draft.time) missing.push('time');
+            if (!draft.name || String(draft.name).trim().length < 3) missing.push('name');
+            if (!draft.contact || normalizePhoneDigits(draft.contact).length < 7) missing.push('contact');
+            return missing;
+        }
+
+        function formatMissingFieldLabels(lang, missingKeys) {
+            const labels = {
+                tg: {
+                    name: "ному насаб",
+                    contact: "рақами телефон",
+                    doctor: "духтур / ихтисос",
+                    date: "сана",
+                    time: "соат"
+                },
+                uz: {
+                    name: "ism-familiya",
+                    contact: "telefon raqami",
+                    doctor: "shifokor / yo'nalish",
+                    date: "sana",
+                    time: "soat"
+                },
+                ru: {
+                    name: "имя и фамилия",
+                    contact: "номер телефона",
+                    doctor: "врач / специальность",
+                    date: "дата",
+                    time: "время"
+                },
+                en: {
+                    name: "full name",
+                    contact: "phone number",
+                    doctor: "doctor / specialty",
+                    date: "date",
+                    time: "time"
+                }
+            };
+            const map = labels[lang] || labels.tg;
+            return missingKeys.map(k => map[k] || k).join(", ");
+        }
+
+        /**
+         * Finds the best matching doctor from clinic doctors by name or specialty keyword.
+         */
+        function findDoctorMatch(rawText, specObj) {
+            const doctors = getDoctors();
+            const t = String(rawText || '').toLowerCase();
+
+            for (const doc of doctors) {
+                const cleanName = doc.name.replace(/^др\.?\s*/i, '').trim().toLowerCase();
+                if (cleanName && t.includes(cleanName)) {
+                    return doc;
+                }
+            }
+
+            if (specObj && specObj.specKey) {
+                const bySpec = doctors.find(d => d.spec.toLowerCase().includes(specObj.specKey));
+                if (bySpec) return bySpec;
+            }
+
+            return null;
+        }
+
+        /**
+         * Formats localized AI messages (Tajik by default, switching only to the user's detected language).
+         */
+        function buildLocalizedAiReply(lang, key, data = {}) {
+            const replies = {
+                tg: {
+                    symptomOnly: `Барои шикояти шумо ба духтури ${data.spec} (${data.docName}) муроҷиат кунед.\nБарои банд кардан ин маълумотҳоро пурра гӯед: ${data.missingList}.`,
+                    missingFields: `Барои банд кардани қабул, лутфан ин маълумотҳои боқимондаро ворид кунед: ${data.missingList}.`,
+                    askTime: `Санаи ${data.date} барои ${data.docLabel} гирифта шуд. Ба кадом соат сабт кунам? (Масалан: 09:30, 10:30, 14:00)`,
+                    askDate: `Соати ${data.time} барои ${data.docLabel} гирифта шуд. Ба кадом рӯз сабт кунам? (Масалан: имрӯз ё фардо)`,
+                    askDoctor: `Вақт (${data.date}, ${data.time}) муайян шуд. Кадом духтур ё кадом дард шуморо безобита мекунад?`,
+                    alreadyBooked: `Бубахшед, барои ${data.docLabel} дар санаи ${data.date} соати ${data.time} ин вақтро шахси дигар банд кардааст! Вақтҳои озод: ${data.freeSlots || 'нест'}. Вақти дигар гӯед.`,
+                    doctorAbsentAsk: `Огоҳӣ: Духтур (${data.docLabel}) дар санаи ${data.date} ба кор намеояд! Навбати шумо ба вақти озоди рӯзи корӣ (${data.nextDate} соати ${data.nextTime}) гузаронида шавад?`,
+                    pastDate: `Бубахшед, ба санаи гузашта (${data.date}) сабт кардан мумкин нест. Имрӯз ё фардоро гӯед.`,
+                    bookedSuccess: `Табрик! Шумо ба қабули ${data.docLabel} бомуваффақият сабт шудед!\nЧипта: ${data.ticketId}\nБемор: ${data.name}\nСана ва соат: ${data.date} / ${data.time}`,
+                    movedSuccess: `Табрик! Навбати шумо ба ${data.docLabel} ба вақти озод гузаронида ва тасдиқ шуд!\nЧипта: ${data.ticketId}\nБемор: ${data.name}\nСана ва соат: ${data.date} / ${data.time}`
+                },
+                uz: {
+                    symptomOnly: `Sizga ${data.spec} (${data.docName}) shifokoriga murojaat qilishni tavsiya qilaman.\nBand qilish uchun quyidagi ma'lumotlarni kiriting: ${data.missingList}.`,
+                    missingFields: `Qabulni band qilish uchun quyidagi ma'lumotlarni kiriting: ${data.missingList}.`,
+                    askTime: `${data.docLabel} uchun kunni (${data.date}) oldik. Qaysi soatga yozib qo'yay? (Masalan: 09:30, 10:30, 14:00)`,
+                    askDate: `${data.docLabel} uchun soat ${data.time} ni oldik. Qaysi kunga yozib qo'yay? (Masalan: bugun yoki ertaga)`,
+                    askDoctor: `Vaqt (${data.date}, ${data.time}) aniqlandi. Qaysi shifokor yoki og'riq bezovta qilyapti?`,
+                    alreadyBooked: `Kechirasiz, ${data.docLabel} uchun ${data.date} kuni soat ${data.time} da bu vaqtni boshqa odam band qilgan! Bo'sh vaqtlar: ${data.freeSlots || 'yo\'q'}. Boshqa vaqt ayting.`,
+                    doctorAbsentAsk: `Ogohlantirish: ${data.docLabel} ${data.date} kuni ishga kelmadi! Navbatingiz keyingi bo'sh ish vaqtiga (${data.nextDate} soat ${data.nextTime}) olinsinmi?`,
+                    pastDate: `Kechirasiz, o'tgan kunga (${data.date}) yozilib bo'lmaydi. Bugun yoki ertangi kunni ayting.`,
+                    bookedSuccess: `Tabriklayman! Siz ${data.docLabel} qabuliga muvaffaqiyatli yozildingiz!\nChipta: ${data.ticketId}\nBemor: ${data.name}\nSana va soat: ${data.date} / ${data.time}`,
+                    movedSuccess: `Tabriklayman! Navbatingiz ${data.docLabel} qabuliga keyingi bo'sh vaqtga ko'chirildi va tasdiqlandi!\nChipta: ${data.ticketId}\nBemor: ${data.name}\nSana va soat: ${data.date} / ${data.time}`
+                },
+                ru: {
+                    symptomOnly: `Рекомендую обратиться к врачу: ${data.spec} (${data.docName}).\nДля записи укажите недостающие данные: ${data.missingList}.`,
+                    missingFields: `Чтобы оформить запись, укажите недостающие данные: ${data.missingList}.`,
+                    askTime: `Дата ${data.date} для ${data.docLabel} выбрана. На какое время записать? (Например: 09:30, 10:30, 14:00)`,
+                    askDate: `Время ${data.time} для ${data.docLabel} выбрано. На какой день записать? (Например: сегодня или завтра)`,
+                    askDoctor: `Время (${data.date}, ${data.time}) выбрано. К какому врачу или с какой жалобой вы обращаетесь?`,
+                    alreadyBooked: `Извините, на ${data.date} в ${data.time} к врачу ${data.docLabel} это время уже занял другой человек! Свободные слоты: ${data.freeSlots || 'нет'}. Назовите другое время.`,
+                    doctorAbsentAsk: `Предупреждение: Врач (${data.docLabel}) не пришёл ${data.date}! Перенести вашу запись на ближайшее свободное время (${data.nextDate} в ${data.nextTime})?`,
+                    pastDate: `Извините, на прошедшую дату (${data.date}) записаться нельзя. Выберите сегодня или завтра.`,
+                    bookedSuccess: `Готово! Вы успешно записаны к ${data.docLabel}!\nТалон: ${data.ticketId}\nПациент: ${data.name}\nДата и время: ${data.date} / ${data.time}`,
+                    movedSuccess: `Готово! Ваша запись к ${data.docLabel} перенесена на ближайшее свободное время и подтверждена!\nТалон: ${data.ticketId}\nПациент: ${data.name}\nДата и время: ${data.date} / ${data.time}`
+                },
+                en: {
+                    symptomOnly: `I recommend seeing our ${data.spec} (${data.docName}).\nPlease provide the missing details to book: ${data.missingList}.`,
+                    missingFields: `To complete your booking, please provide the missing details: ${data.missingList}.`,
+                    askTime: `Got date ${data.date} for ${data.docLabel}. What time would you like? (e.g. 09:30, 10:30, 14:00)`,
+                    askDate: `Got time ${data.time} for ${data.docLabel}. Which date would you like? (e.g. today or tomorrow)`,
+                    askDoctor: `Time (${data.date}, ${data.time}) noted. Which specialist or symptom are you asking about?`,
+                    alreadyBooked: `Sorry, for ${data.docLabel} on ${data.date} at ${data.time}, that time slot is already booked by another person! Free slots: ${data.freeSlots || 'none'}. Please choose another time.`,
+                    doctorAbsentAsk: `Warning: Doctor (${data.docLabel}) is not coming on ${data.date}! Should your appointment be moved to the next available free slot (${data.nextDate} at ${data.nextTime})?`,
+                    pastDate: `Sorry, booking in the past (${data.date}) is not allowed. Please choose today or tomorrow.`,
+                    bookedSuccess: `Booked! Your appointment with ${data.docLabel} is confirmed!\nTicket: ${data.ticketId}\nPatient: ${data.name}\nDate & Time: ${data.date} / ${data.time}`,
+                    movedSuccess: `Confirmed! Your appointment with ${data.docLabel} has been moved to the next available free slot!\nTicket: ${data.ticketId}\nPatient: ${data.name}\nDate & Time: ${data.date} / ${data.time}`
+                }
+            };
+
+            const bundle = replies[lang] || replies.tg;
+            return bundle[key] || replies.tg[key];
+        }
+
+        /**
+         * Calls Gemini API (`gemini-3-flash-preview`) with exponential backoff for conversational medical guidance
+         * in the user's detected language, safely falling back to local reply if offline or key is absent.
+         */
+        async function fetchGeminiGuidance(userText, langCode, contextNote = "") {
+            const apiUrl = '/api/gemini';
+            const langLabel = getLangDisplayName(langCode);
+
+            const payload = { userText, langCode, langLabel, contextNote };
+
+            const delays = [1000, 2000];
+            for (let attempt = 0; attempt <= delays.length; attempt++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}`);
+                    }
+                    const data = await response.json();
+                    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (text && text.trim()) {
+                        return text.trim();
+                    }
+                    return null;
+                } catch (err) {
+                    if (attempt < delays.length) {
+                        await new Promise(resolve => setTimeout(resolve, delays[attempt]));
+                    } else {
+                        return null;
+                    }
+                }
+            }
+            return null;
+        }
+
+        /**
+         * Processes a user message (typed or spoken), gives specialist guidance, checks slot conflicts,
+         * and automatically books appointments when date, time, and doctor/specialty are clear.
+         */
+        async function processAiMessage(rawUserText) {
+            const text = String(rawUserText || '').trim();
+            if (!text) return "";
+
+            const lang = detectUserLanguage(text, aiActiveLang);
+            aiActiveLang = lang;
+            aiDraftBooking.lang = lang;
+            updateAiStatusSubtext();
+
+            // If waiting for Yes/No confirmation on doctor absence reschedule, handle choice first
+            if (aiPendingAbsenceReschedule) {
+                const choice = parseYesNoChoice(text);
+                if (choice === 'yes') {
+                    await resolveAiAbsenceDecision(true, "");
+                    return null;
+                }
+                if (choice === 'no') {
+                    await resolveAiAbsenceDecision(false, "");
+                    return null;
+                }
+            }
+
+            const specObj = matchSpecialtyFromText(text);
+            const matchedDoctor = findDoctorMatch(text, specObj);
+            const candidateSlots = matchedDoctor ? matchedDoctor.slots : defaultTimeSlots;
+
+            const extractedTime = extractTimeFromText(text, candidateSlots);
+            const extractedDate = extractDateFromText(text);
+            const extractedPhone = extractPhoneFromText(text);
+            const extractedName = extractNameFromText(text);
+
+            if (specObj) {
+                aiDraftBooking.specKeyword = specObj.specKey;
+            }
+            if (matchedDoctor) {
+                aiDraftBooking.doctorFull = `${matchedDoctor.name} (${matchedDoctor.spec})`;
+            } else if (specObj) {
+                const docs = getDoctors();
+                const found = docs.find(d => d.spec.toLowerCase().includes(specObj.specKey));
+                if (found) aiDraftBooking.doctorFull = `${found.name} (${found.spec})`;
+            }
+            if (extractedDate) {
+                aiDraftBooking.date = extractedDate;
+            }
+            if (extractedTime) {
+                aiDraftBooking.time = extractedTime;
+            }
+            if (extractedPhone) {
+                aiDraftBooking.contact = extractedPhone;
+            }
+            if (extractedName) {
+                aiDraftBooking.name = extractedName;
+            }
+
+            if (!aiDraftBooking.name) {
+                const formName = document.getElementById('userName')?.value.trim();
+                if (formName && formName.length >= 3) aiDraftBooking.name = formName;
+            }
+            if (!aiDraftBooking.contact) {
+                const formPhone = document.getElementById('userContact')?.value.trim();
+                if (formPhone && normalizePhoneDigits(formPhone).length >= 7) aiDraftBooking.contact = formPhone;
+            }
+
+            if (aiDraftBooking.doctorFull) {
+                const docSelect = document.getElementById('doctorSelect');
+                if (docSelect && Array.from(docSelect.options).some(o => o.value === aiDraftBooking.doctorFull)) {
+                    docSelect.value = aiDraftBooking.doctorFull;
+                }
+            }
+            if (aiDraftBooking.date && aiDraftBooking.date >= getLocalTodayStr()) {
+                const dateInput = document.getElementById('bookDate');
+                if (dateInput) dateInput.value = aiDraftBooking.date;
+            }
+            renderTimeSlots();
+
+            const activeDoctorFull = aiDraftBooking.doctorFull || null;
+            const targetDocObj = activeDoctorFull ? getDoctorForOption(activeDoctorFull) : null;
+            const targetDate = aiDraftBooking.date;
+            const targetTime = aiDraftBooking.time;
+
+            if (targetDate && targetDate < getLocalTodayStr()) {
+                aiDraftBooking.date = null;
+                return buildLocalizedAiReply(lang, 'pastDate', { date: targetDate });
+            }
+
+            // Check doctor absence on the requested date and ask Yes/No to move to next available slot
+            if (activeDoctorFull && targetDocObj && targetDate && Array.isArray(targetDocObj.absentDates) && targetDocObj.absentDates.includes(targetDate)) {
+                const nextAvailable = findNextAvailableDoctorSlot(activeDoctorFull, getOffsetDateStr(1), targetTime);
+                const patientName = (aiDraftBooking.name || "Бемор").slice(0, 80);
+                const patientPhone = (aiDraftBooking.contact || "+992 000 00 00 00").slice(0, 30);
+
+                aiPendingAbsenceReschedule = {
+                    doctorFull: activeDoctorFull,
+                    absentDate: targetDate,
+                    preferredTime: targetTime,
+                    name: patientName,
+                    contact: patientPhone,
+                    lang
+                };
+
+                const yesNoLabels = {
+                    tg: { yes: "Ҳа", no: "Не" },
+                    uz: { yes: "Ha", no: "Yo'q" },
+                    ru: { yes: "Да", no: "Нет" },
+                    en: { yes: "Yes", no: "No" }
+                }[lang] || { yes: "Ҳа", no: "Не" };
+
+                setTimeout(() => appendAiYesNoButtons(yesNoLabels.yes, yesNoLabels.no), 40);
+
+                return buildLocalizedAiReply(lang, 'doctorAbsentAsk', {
+                    docLabel: activeDoctorFull,
+                    date: targetDate,
+                    nextDate: nextAvailable ? nextAvailable.date : getOffsetDateStr(1),
+                    nextTime: nextAvailable ? nextAvailable.time : "09:30"
+                });
+            }
+
+            // Check if requested time slot is already booked by another person
+            if (activeDoctorFull && targetDate && targetTime) {
+                const existingBookings = getBookings();
+                const isSlotBooked = existingBookings.some(
+                    b => b.doctor === activeDoctorFull && b.date === targetDate && b.time === targetTime
+                );
+
+                if (isSlotBooked) {
+                    const docSlots = targetDocObj ? targetDocObj.slots : defaultTimeSlots;
+                    const freeSlots = docSlots.filter(
+                        slot => !existingBookings.some(b => b.doctor === activeDoctorFull && b.date === targetDate && b.time === slot)
+                    );
+                    aiDraftBooking.time = null;
+                    return buildLocalizedAiReply(lang, 'alreadyBooked', {
+                        docLabel: activeDoctorFull,
+                        date: targetDate,
+                        time: targetTime,
+                        freeSlots: freeSlots.join(', ')
+                    });
+                }
+            }
+
+            // Symptom-only specialist recommendation while still asking for missing required fields
+            if ((specObj || matchedDoctor) && !targetDate && !targetTime) {
+                const docName = targetDocObj ? targetDocObj.name : "мутахассис";
+                const specName = targetDocObj ? targetDocObj.spec : (specObj ? specObj.label : "Духтур");
+                const missingKeys = getMissingBookingFields(aiDraftBooking);
+                const missingList = formatMissingFieldLabels(lang, missingKeys);
+                return buildLocalizedAiReply(lang, 'symptomOnly', {
+                    spec: specName,
+                    docName,
+                    missingList
+                });
+            }
+
+            // Enforce ALL required fields before booking (doctor, date, time, name, phone)
+            const missingKeys = getMissingBookingFields(aiDraftBooking);
+            if (missingKeys.length > 0) {
+                if (activeDoctorFull && targetDate && !targetTime && missingKeys.length === 2 && missingKeys.includes('time')) {
+                    return buildLocalizedAiReply(lang, 'askTime', {
+                        docLabel: activeDoctorFull,
+                        date: targetDate
+                    });
+                }
+                if (activeDoctorFull && !targetDate && targetTime && missingKeys.length === 2 && missingKeys.includes('date')) {
+                    return buildLocalizedAiReply(lang, 'askDate', {
+                        docLabel: activeDoctorFull,
+                        time: targetTime
+                    });
+                }
+                const missingList = formatMissingFieldLabels(lang, missingKeys);
+                return buildLocalizedAiReply(lang, 'missingFields', { missingList });
+            }
+
+            // Re-verify slot availability right before creating booking
+            const latestBookings = getBookings();
+            const stillBooked = latestBookings.some(
+                b => b.doctor === activeDoctorFull && b.date === targetDate && b.time === targetTime
+            );
+            if (stillBooked) {
+                const docSlots = targetDocObj ? targetDocObj.slots : defaultTimeSlots;
+                const freeSlots = docSlots.filter(
+                    slot => !latestBookings.some(b => b.doctor === activeDoctorFull && b.date === targetDate && b.time === slot)
+                );
+                aiDraftBooking.time = null;
+                return buildLocalizedAiReply(lang, 'alreadyBooked', {
+                    docLabel: activeDoctorFull,
+                    date: targetDate,
+                    time: targetTime,
+                    freeSlots: freeSlots.join(', ')
+                });
+            }
+
+            const patientName = String(aiDraftBooking.name).trim().replace(/\s+/g, ' ').slice(0, 80);
+            const patientPhone = String(aiDraftBooking.contact).trim().slice(0, 30);
+
+            const uniqueId = await finalizeConfirmedAiBooking(
+                activeDoctorFull,
+                targetDate,
+                targetTime,
+                patientName,
+                patientPhone
+            );
+
+            return buildLocalizedAiReply(lang, 'bookedSuccess', {
+                docLabel: activeDoctorFull,
+                ticketId: uniqueId,
+                name: patientName,
+                date: targetDate,
+                time: targetTime
+            });
+        }
+
+        async function handleAiUserSend() {
+            const input = document.getElementById('aiChatInput');
+            if (!input) return;
+            const userText = input.value.trim();
+            if (!userText) return;
+
+            input.value = "";
+            appendAiMessage("user", userText);
+
+            const replyText = await processAiMessage(userText);
+            if (replyText) {
+                appendAiMessage("assistant", replyText);
+                speakAiResponse(replyText, aiActiveLang || 'tg');
+            }
+        }
+    </script>
+</body>
+</html>
